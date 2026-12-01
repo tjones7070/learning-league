@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grammar All-Stars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAF1E6; --surface:#FFFFFF; --ink:#13241A; --muted:#4D6255;
+  --grass:#2F6B3A; --grass-soft:#D6E7D0; --board:#16301F; --board-ink:#F2C230;
+  --dirt:#C99A6B; --stitch:#C8202F; --stitch-soft:#F8DADC; --line:#C5D6C0;
+  --ok:#24733A; --ok-soft:#DCF0DF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-sport="basketball"]{--grass:#A84A0C;--grass-soft:#F6E1D2}
+:root[data-sport="hockey"]{--grass:#1D5A88;--grass-soft:#D8E7F3}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1C14; --surface:#17291D; --ink:#E8F0E6; --muted:#A7BBA9;
+    --grass:#6FBF7E; --grass-soft:#20402A; --board:#0A1510;
+    --dirt:#A97B4F; --stitch:#FF6B74; --stitch-soft:#3F1E22; --line:#2C4634;
+    --ok:#7FD48F; --ok-soft:#1E3F27;
+    color-scheme:dark;
+  }
+  :root:not([data-theme="light"])[data-sport="basketball"]{--grass:#F2A266;--grass-soft:#3F2615}
+  :root:not([data-theme="light"])[data-sport="hockey"]{--grass:#86C1EE;--grass-soft:#16324A}
+}
+:root[data-theme="dark"]{
+  --bg:#0F1C14; --surface:#17291D; --ink:#E8F0E6; --muted:#A7BBA9;
+  --grass:#6FBF7E; --grass-soft:#20402A; --board:#0A1510;
+  --dirt:#A97B4F; --stitch:#FF6B74; --stitch-soft:#3F1E22; --line:#2C4634;
+  --ok:#7FD48F; --ok-soft:#1E3F27;
+  color-scheme:dark;
+}
+:root[data-theme="dark"][data-sport="basketball"]{--grass:#F2A266;--grass-soft:#3F2615}
+:root[data-theme="dark"][data-sport="hockey"]{--grass:#86C1EE;--grass-soft:#16324A}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:24px 18px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-family:"Graduate","Rockwell","Georgia",serif;font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 6px;color:var(--grass)}
+.sub{margin:0 0 20px;color:var(--muted);font-size:18px}
+.backlink{display:inline-block;margin-bottom:14px;font-weight:800;color:var(--grass);text-decoration:none}
+.backlink:hover{text-decoration:underline}
+.gamebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.gamebar p{margin:0;font-weight:800}
+
+.board{display:grid;grid-template-columns:repeat(3,1fr);background:var(--board);border-radius:10px;padding:14px 10px;gap:8px;margin-bottom:22px;box-shadow:inset 0 0 0 4px #24452F}
+.cell{text-align:center}
+.cell .lab{color:#DCE8DD;font-size:14px;font-weight:700}
+.cell .num{font-family:"Graduate","Rockwell",serif;color:var(--board-ink);font-size:clamp(26px,4.5vw,38px);line-height:1.1;text-shadow:0 0 10px rgba(242,194,48,.45)}
+
+.field,.setup,.end{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px}
+.field{display:grid;grid-template-columns:170px 1fr;gap:24px}
+@media (max-width:680px){.field{grid-template-columns:1fr}.diamond{max-width:150px;margin:0 auto}}
+.diamond svg{width:100%;height:auto;display:block}
+.base{fill:#FFFFFF;stroke:#8A8A80;stroke-width:2;transition:fill .35s}
+.base.lit{fill:var(--board-ink);stroke:#B98C0A}
+.hitname{font-family:"Graduate","Rockwell",serif;text-align:center;font-size:20px;color:var(--grass);min-height:28px;margin-top:6px}
+
+.prompt{font-weight:700;color:var(--muted);margin:0 0 12px;font-size:16px}
+.words{display:flex;flex-wrap:wrap;gap:12px 10px;margin-bottom:18px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);min-width:72px}
+.tile .w{font-size:22px;font-weight:800}
+.tile .w.implied{font-style:italic;color:var(--muted)}
+.tile select{font:inherit;font-size:17px;font-weight:700;padding:4px 6px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);min-width:70px;cursor:pointer}
+.tile.right{border-color:var(--ok);background:var(--ok-soft)}
+.tile.wrong{border-color:var(--stitch);background:var(--stitch-soft);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tile .fix{font-size:14px;font-weight:800;color:var(--stitch)}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:800;font-size:17px;border-radius:999px;padding:10px 20px;cursor:pointer;border:2px solid var(--grass);background:transparent;color:var(--grass)}
+button.primary{background:var(--grass);color:var(--surface)}
+button.small{font-size:15px;padding:6px 14px}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible+span,input[type=text]:focus-visible{outline:3px solid var(--board-ink);outline-offset:2px}
+button[hidden]{display:none}
+
+.hint{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--board-ink);background:var(--bg);border-radius:6px}
+.feedback{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--grass-soft)}
+.feedback h2{font-family:"Graduate","Rockwell",serif;font-weight:400;font-size:24px;margin:0 0 6px;color:var(--grass)}
+.feedback p{margin:0 0 12px}
+
+.setup h2,.end h2{font-family:"Graduate","Rockwell",serif;font-weight:400;font-size:30px;color:var(--grass);margin:0 0 16px}
+.setup fieldset{border:0;padding:0;margin:0 0 20px}
+.setup legend,.setup .lbl{font-weight:800;margin-bottom:8px;display:block}
+.setup input[type=text]{font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%);margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:18px}
+.chips input:checked+span{border-color:var(--grass);background:var(--grass);color:var(--surface)}
+.note{color:var(--muted);font-size:16px;margin:0 0 18px}
+
+
+.tile.meta{background:var(--grass-soft);border-style:dashed}
+.tile.meta .w{font-size:16px;color:var(--muted)}
+.guide{margin:0 0 12px;padding-left:20px}
+.guide li{margin-bottom:6px}
+.guide b{color:var(--grass)}
+.err{color:var(--stitch);font-weight:800;margin:0 0 12px}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 18px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--grass)}
+.confirmrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:800}
+details.key{margin-top:22px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+details.key summary{font-weight:800;cursor:pointer;color:var(--grass)}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 18px;margin-top:12px}
+.keygrid div{font-size:16px}
+.keygrid b{display:inline-block;min-width:44px;color:var(--grass)}
+.end{text-align:center;padding:32px 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../index.html">Back to English & Language Arts</a>
+  <div class="top">
+    <h1>Grammar All-Stars</h1>
+    <button class="small" id="soundBtn" aria-pressed="true">Sound: on</button>
+  </div>
+  <p class="sub">Pick the Shurley label for every word, then check your play. Get everything right for the big score!</p>
+
+  <div id="game"></div>
+
+  <details class="key">
+    <summary>Label key (tap to open)</summary>
+    <div class="keygrid" id="keygrid"></div>
+  </details>
+</div>
+
+<script>const LABELS = [
+  ["A","article adjective: a, an, the"],
+  ["Adj","adjective: what kind? which one? how many?"],
+  ["SN","subject noun: who or what is it about?"],
+  ["SP","subject pronoun: he, she, I, you"],
+  ["CSN","compound subject noun: two subjects joined by and"],
+  ["V","verb: what is being said about the subject?"],
+  ["V-t","verb-transitive: a verb with a direct object"],
+  ["CV","compound verb: two verbs joined by and"],
+  ["HV","helping verb: will, is, has, can"],
+  ["LV","linking verb: links the subject to a word after it"],
+  ["Adv","adverb: how? when? where? how much?"],
+  ["P","preposition: to, at, into, over, on"],
+  ["OP","object of the preposition: the noun after it"],
+  ["DO","direct object: verb what?"],
+  ["IO","indirect object: to whom? for whom?"],
+  ["PrN","predicate noun: renames the subject"],
+  ["PA","predicate adjective: describes the subject"],
+  ["C","conjunction: and, or, but"],
+  ["PPA","possessive pronoun adjective: my, our, his"],
+  ["PNA","possessive noun adjective: team’s, Sam’s"],
+  ["I","interjection: Wow! Hooray!"]
+];
+const LABELS_BY_GRADE = {
+  3:["A","Adj","SN","SP","CSN","V","V-t","CV","Adv","P","OP","DO","C","PPA"],
+  4:["A","Adj","SN","SP","CSN","V","V-t","CV","HV","Adv","P","OP","DO","IO","C","PPA","PNA","I"],
+  5:LABELS.map(l=>l[0])
+};
+
+const SPORTS = {
+  baseball:{name:"Baseball",emoji:"⚾",turn:"At bat",perfect:"Home runs",
+    hits:["Strikeout","Single!","Double!","Triple!","Home run!"],
+    players:["pitcher","catcher","batter","shortstop","coach","umpire","runner","outfielder"],
+    iv:[["ran","run","quickly fast","m"],["slid","slide","safely hard","m"],["cheered","cheer","loudly happily"],["jumped","jump","high quickly","m"],["waited","wait","patiently quietly"],["practiced","practice","hard daily"],["hustled","hustle","hard quickly","m"],["stretched","stretch","slowly carefully"]],
+    cmd:[["Swing","hard"],["Run","fast"],["Slide","safely"],["Throw","quickly"],["Hustle","now"]],
+    tv:[["caught","ball","high fast"],["hit","ball","long high"],["threw","pitch","fast perfect quick"],["swung","bat","heavy new"],["signed","baseball","new shiny"],["dropped","glove","old new"]],
+    io:[["gave","glove","new leather"],["handed","bat","wooden heavy"],["tossed","ball","new clean"],["showed","sign","secret quick"]],
+    pl:[["into","dugout","crowded muddy"],["across","field","green sunny"],["near","fence","tall green"],["onto","field","muddy sunny"],["behind","plate","dusty white"],["around","bases","dusty white"]],
+    per:["inning","first last ninth"],
+    prn:"leader star hero champion teammate", pa:"tired happy nervous ready proud excited muddy", inter:"Wow Hooray Yay"},
+  basketball:{name:"Basketball",emoji:"🏀",turn:"Play",perfect:"Slam dunks",
+    hits:["Air ball","Free throw!","Layup!","Jump shot!","Slam dunk!"],
+    players:["guard","center","forward","coach","referee","shooter","captain"],
+    iv:[["dribbled","dribble","quickly carefully","m"],["jumped","jump","high quickly","m"],["ran","run","quickly fast","m"],["cheered","cheer","loudly happily"],["practiced","practice","hard daily"],["waited","wait","patiently quietly"],["hustled","hustle","hard quickly","m"]],
+    cmd:[["Shoot","now"],["Dribble","carefully"],["Jump","high"],["Pass","quickly"],["Defend","hard"]],
+    tv:[["made","basket","quick easy long"],["passed","ball","quick orange"],["blocked","shot","high quick long"],["grabbed","rebound","big high"],["dunked","ball","orange new"]],
+    io:[["gave","ball","orange new"],["tossed","towel","dry clean"],["handed","jersey","new clean"],["showed","play","secret new"]],
+    pl:[["to","bench","long wooden"],["toward","basket","high orange"],["across","court","shiny wooden"],["under","hoop","high orange"],["near","sideline","white busy"],["onto","court","shiny crowded"]],
+    per:["quarter","first last second fourth"],
+    prn:"leader star hero champion teammate", pa:"tired happy nervous ready proud excited sweaty", inter:"Wow Hooray Yay"},
+  football:{name:"Football",emoji:"🏈",turn:"Play",perfect:"Touchdowns",
+    hits:["Fumble","First down!","Big gain!","Field goal!","Touchdown!"],
+    players:["quarterback","receiver","kicker","coach","referee","linebacker","lineman"],
+    iv:[["ran","run","quickly fast","m"],["cheered","cheer","loudly happily"],["jumped","jump","high quickly","m"],["waited","wait","patiently quietly"],["practiced","practice","hard daily"],["huddled","huddle","together quietly"],["stretched","stretch","slowly carefully"]],
+    cmd:[["Run","fast"],["Block","hard"],["Kick","high"],["Catch","carefully"],["Tackle","low"]],
+    tv:[["threw","pass","long perfect quick"],["caught","ball","high long"],["kicked","ball","high long"],["made","tackle","hard big clean"],["scored","touchdown","big quick"]],
+    io:[["threw","pass","long perfect"],["handed","ball","brown new"],["gave","signal","quick secret"],["tossed","towel","dry clean"]],
+    pl:[["across","field","muddy grassy"],["near","bench","long crowded"],["onto","field","muddy cold"],["down","field","grassy muddy"],["behind","line","white long"],["toward","sideline","white crowded"]],
+    per:["quarter","first last second fourth"],
+    prn:"leader star hero champion teammate", pa:"tired happy nervous ready proud excited muddy", inter:"Wow Hooray Yay"},
+  soccer:{name:"Soccer",emoji:"⚽",turn:"Play",perfect:"Goals",
+    hits:["Missed shot","Good pass!","Great cross!","Off the post!","Goal!"],
+    players:["goalie","striker","defender","coach","referee","midfielder","forward"],
+    iv:[["ran","run","quickly fast","m"],["cheered","cheer","loudly happily"],["jumped","jump","high quickly","m"],["waited","wait","patiently quietly"],["practiced","practice","hard daily"],["dribbled","dribble","quickly carefully","m"],["slid","slide","hard quickly","m"]],
+    cmd:[["Kick","hard"],["Run","fast"],["Pass","quickly"],["Defend","carefully"],["Shoot","now"]],
+    tv:[["kicked","ball","high long"],["scored","goal","big great quick"],["blocked","shot","hard fast"],["headed","ball","high quick"],["stopped","ball","fast hard"]],
+    io:[["passed","ball","quick long"],["gave","card","yellow red"],["handed","jersey","new clean"],["showed","play","new secret"]],
+    pl:[["across","field","muddy grassy"],["toward","goal","open wide"],["into","net","white open"],["near","sideline","white crowded"],["onto","field","wet grassy"],["behind","net","white wide"]],
+    per:["half","first second"],
+    prn:"leader star hero champion teammate", pa:"tired happy nervous ready proud excited muddy", inter:"Wow Hooray Yay"},
+  hockey:{name:"Hockey",emoji:"🏒",turn:"Play",perfect:"Goals",
+    hits:["Missed shot","Good pass!","Breakaway!","Off the post!","Goal!"],
+    players:["goalie","center","defenseman","coach","referee","winger","skater"],
+    iv:[["skated","skate","quickly smoothly fast","m"],["cheered","cheer","loudly happily"],["waited","wait","patiently quietly"],["practiced","practice","hard daily"],["glided","glide","smoothly quickly","m"],["hustled","hustle","hard quickly","m"]],
+    cmd:[["Skate","fast"],["Shoot","now"],["Pass","quickly"],["Skate","hard"],["Defend","carefully"]],
+    tv:[["shot","puck","black loose"],["passed","puck","black loose"],["blocked","shot","hard fast"],["scored","goal","big great"],["grabbed","stick","new wooden"]],
+    io:[["passed","puck","loose black"],["handed","stick","new wooden"],["gave","helmet","new shiny"],["showed","play","new secret"]],
+    pl:[["across","ice","smooth shiny"],["toward","net","open red"],["into","net","open red"],["near","boards","white tall"],["onto","ice","smooth cold"],["behind","net","open red"]],
+    per:["period","first second third last"],
+    prn:"leader star hero champion teammate", pa:"tired happy nervous ready proud excited cold", inter:"Wow Hooray Yay"}
+};
+
+const ADJ = "tall fast young strong quick brave happy speedy".split(" ");
+const NAMES = ["Sam","Max","Ava","Mia","Leo","Zoe","Eli","Nora","Jake","Lily"];
+const PPA = ["Our","My","His","Her","Their"];
+const TIME = ["soon","today","tomorrow","later","again"];
+const PRNADJ = ["great","true","real","strong","good"];
+const POSSESSED = ["mascot","captain","fans","star"];
+const CMDPA = ["ready","brave","careful","proud","calm"];
+const BASE = {caught:"catch",hit:"hit",threw:"throw",swung:"swing",signed:"sign",dropped:"drop",made:"make",passed:"pass",blocked:"block",grabbed:"grab",dunked:"dunk",kicked:"kick",scored:"score",headed:"head",stopped:"stop",shot:"shoot",gave:"give",handed:"hand",tossed:"toss",showed:"show"};
+
+const PAT = {1:"SN V",2:"SN V-t DO",3:"SN V-t IO DO",4:"SN LV PrN",5:"SN LV PA"};
+const TYPES = {
+  D:{name:"declarative",ask:"Statement",why:"It makes a statement and ends with a period"},
+  E:{name:"exclamatory",ask:"Exclamation",why:"It shows strong feeling and ends with an exclamation point"},
+  Int:{name:"interrogative",ask:"Question",why:"It asks a question and ends with a question mark"},
+  Imp:{name:"imperative",ask:"Command",why:"It gives a command, and the subject is the understood you"}
+};
+const WHY = {
+  A:"“A,” “an,” and “the” are always article adjectives (A).",
+  Adj:"It describes a noun. It answers what kind, which one, or how many.",
+  Adv:"It tells more about a verb or an adjective. It answers how, when, where, or how much.",
+  SN:"It’s the noun the sentence is about. Ask: who or what?",
+  SP:"It’s a pronoun doing the action, like he, she, or the understood you.",
+  CSN:"Two subjects are joined by “and,” so each one is a compound subject noun.",
+  V:"It’s the action, and nothing receives the action, so it’s a plain verb.",
+  "V-t":"It’s an action verb with a direct object. Ask: verb what?",
+  CV:"Two verbs are joined by “and,” so each one is a compound verb.",
+  HV:"It helps the main verb, like will, did, or can.",
+  LV:"It doesn’t show action. It links the subject to a word that renames or describes it.",
+  P:"It starts a prepositional phrase. The noun after it is the object of the preposition.",
+  OP:"It’s the noun right after a preposition. Ask: preposition what?",
+  DO:"It receives the action. Ask: verb what?",
+  IO:"It tells to whom or for whom. It sits between the verb and the direct object.",
+  PrN:"It comes after a linking verb and renames the subject.",
+  PA:"It comes after a linking verb and describes the subject.",
+  C:"It joins words together, like and, or, but.",
+  PPA:"It’s a pronoun that shows who owns something, like my, our, or his.",
+  PNA:"It’s a noun with ’s that shows who owns something.",
+  I:"It shows strong feeling and stands by itself, like Wow! or Hooray!"
+};
+const CLOSE = {
+  "V>V-t":"Close! Ask “verb what?” Something answers it, so the verb is V-t.",
+  "V-t>V":"Close! Nothing answers “verb what?”, so it’s a plain V.",
+  "DO>IO":"Close! This noun tells to whom or for whom. The DO comes after it.",
+  "IO>DO":"Close! This noun answers “verb what?”, so it’s the DO.",
+  "DO>OP":"Close! It comes right after a preposition, so it’s the OP.",
+  "OP>DO":"Close! No preposition comes before it, and it answers “verb what?”",
+  "SN>CSN":"Close! There are two subjects joined by “and.”",
+  "V>CV":"Close! There are two verbs joined by “and.”",
+  "Adj>Adv":"Close! It describes the verb or an adjective, not a noun.",
+  "Adv>Adj":"Close! It describes a noun, so it’s an adjective.",
+  "V>LV":"Close! This verb shows no action. It links the subject to another word.",
+  "V>HV":"Close! It helps the main verb that comes after it.",
+  "Adj>PA":"Close! It comes after a linking verb and describes the subject, so it’s PA.",
+  "SN>PrN":"Close! It comes after a linking verb and renames the subject, so it’s PrN.",
+  "DO>PrN":"Close! The verb is a linking verb, so this noun is a PrN, not a DO.",
+  "PPA>PNA":"Close! It’s a noun with ’s, not a pronoun.",
+  "SN>SP":"Close! It’s a pronoun, so it’s SP."
+};
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function two(a){const x=pick(a);let y=pick(a),n=0;while(y===x&&n++<20)y=pick(a);return [x,y]}
+function sp(s){return s.split(" ")}
+function art(w){return /^[aeiou]/i.test(w)?"an":"a"}
+function cap(w){return w.charAt(0).toUpperCase()+w.slice(1)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function placeFor(S,v){const ok=S.pl.filter(p=>v[3]==="m"||["near","behind","under"].includes(p[0]));return pick(ok.length?ok:S.pl)}
+function nm(name){return name||pick(NAMES)}
+
+/* kind: s = statement (D or E), q = question (Int), c = command (Imp) */
+const T = [
+ // ---- Pattern 1
+ {pat:1,k:"s",g:3,d:1,hint:"Ask: who did it? Then ask how, when, or where.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),adv=pick(sp(v[2])),adj=pick(ADJ);
+   return {w:[["The","A"],[adj,"Adj"],[pl,"SN"],[v[0],"V"],[adv,"Adv"]],
+   ex:`Who ${v[0]}? ${pl}, SN. What is being said about ${pl}? ${v[0]}, V. ${cap(v[0])} how? ${adv}, Adv. What kind of ${pl}? ${adj}, Adj. The, A.`}}},
+ {pat:1,k:"s",g:3,d:2,hint:"Find the preposition. The noun after it is the OP.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),p=placeFor(S,v);
+   return {w:[["The","A"],[pl,"SN"],[v[0],"V"],[p[0],"P"],["the","A"],[p[1],"OP"]],
+   ex:`Who ${v[0]}? ${pl}, SN. ${cap(v[0])}, V. ${cap(p[0])}, P. ${cap(p[0])} what? ${p[1]}, OP.`}}},
+ {pat:1,k:"s",g:3,d:3,hint:"Whose player? A word like “our” or “my” is a PPA.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),adv=pick(sp(v[2])),p=placeFor(S,v),pp=pick(PPA);
+   return {w:[[pp,"PPA"],[pl,"SN"],[v[0],"V"],[adv,"Adv"],[p[0],"P"],["the","A"],[p[1],"OP"]],
+   ex:`Whose ${pl}? ${pp.toLowerCase()}, PPA. Who ${v[0]}? ${pl}, SN. ${cap(v[0])}, V. ${cap(v[0])} how? ${adv}, Adv. ${cap(p[0])}, P. ${cap(p[0])} what? ${p[1]}, OP.`}}},
+ {pat:1,k:"s",g:3,d:3,hint:"Two people are doing the action.",f(S){
+   const [a,b]=two(S.players),v=pick(S.iv),adv=pick(sp(v[2]));
+   return {w:[["The","A"],[a,"CSN"],["and","C"],["the","A"],[b,"CSN"],[v[0],"V"],[adv,"Adv"]],
+   ex:`Who ${v[0]}? ${a} and ${b}, both CSN. And, C. ${cap(v[0])}, V. ${cap(v[0])} how? ${adv}, Adv.`}}},
+ {pat:1,k:"s",g:3,d:3,hint:"The player did two things.",f(S){
+   const pl=pick(S.players),[v1,v2]=two(S.iv);
+   return {w:[["The","A"],[pl,"SN"],[v1[0],"CV"],["and","C"],[v2[0],"CV"]],
+   ex:`Who ${v1[0]} and ${v2[0]}? ${pl}, SN. ${cap(v1[0])} and ${v2[0]} are compound verbs, CV. And, C.`}}},
+ {pat:1,k:"s",g:4,d:6,hint:"“Will” helps the main verb.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),tm=pick(TIME);
+   return {w:[["The","A"],[pl,"SN"],["will","HV"],[v[1],"V"],[tm,"Adv"]],
+   ex:`Who will ${v[1]}? ${pl}, SN. ${cap(v[1])}, V. Will helps the verb, HV. ${cap(v[1])} when? ${tm}, Adv.`}}},
+ {pat:1,k:"s",g:4,d:6,hint:"A word that shows strong feeling is an interjection.",f(S){
+   const i=pick(sp(S.inter)),pl=pick(S.players),v=pick(S.iv),p=placeFor(S,v);
+   return {w:[[i+"!","I"],["The","A"],[pl,"SN"],[v[0],"V"],[p[0],"P"],["the","A"],[p[1],"OP"]],
+   ex:`${i}, I (interjection). Who ${v[0]}? ${pl}, SN. ${cap(v[0])}, V. ${cap(p[0])}, P. ${cap(p[0])} what? ${p[1]}, OP.`}}},
+ {pat:1,k:"s",g:4,d:7,hint:"A noun with ’s that shows ownership is a PNA.",f(S){
+   const own=pick(POSSESSED),v=pick(S.iv),adv=pick(sp(v[2]));
+   return {w:[["The","A"],["team’s","PNA"],[own,"SN"],[v[0],"V"],[adv,"Adv"]],
+   ex:`Whose ${own}? team’s, PNA. Who ${v[0]}? ${own}, SN. ${cap(v[0])}, V. ${cap(v[0])} how? ${adv}, Adv.`}}},
+ {pat:1,k:"s",g:4,d:9,hint:"Look for two prepositional phrases.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),adv=pick(sp(v[2])),p=placeFor(S,v),pa=pick(sp(p[2])),ord=pick(sp(S.per[1]));
+   return {w:[["The","A"],[pl,"SN"],[v[0],"V"],[adv,"Adv"],[p[0],"P"],["the","A"],[pa,"Adj"],[p[1],"OP"],["during","P"],["the","A"],[ord,"Adj"],[S.per[0],"OP"]],
+   ex:`Who ${v[0]}? ${pl}, SN. ${cap(v[0])} how? ${adv}, Adv. ${cap(p[0])}, P, and ${p[1]}, OP (what kind? ${pa}, Adj). During, P, and ${S.per[0]}, OP (which one? ${ord}, Adj).`}}},
+ {pat:1,k:"q",g:4,d:5,hint:"In a question, the helping verb comes first. Find the subject after it.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),adv=pick(sp(v[2]));
+   return {w:[["Did","HV"],["the","A"],[pl,"SN"],[v[1],"V"],[adv,"Adv"]],
+   ex:`Did helps the verb, HV. Who did ${v[1]}? ${pl}, SN. ${cap(v[1])}, V. ${cap(v[1])} how? ${adv}, Adv.`}}},
+ {pat:1,k:"q",g:4,d:6,hint:"Start with the helping verb, then find the subject.",f(S){
+   const pl=pick(S.players),v=pick(S.iv),p=placeFor(S,v);
+   return {w:[["Will","HV"],["the","A"],[pl,"SN"],[v[1],"V"],[p[0],"P"],["the","A"],[p[1],"OP"]],
+   ex:`Will helps the verb, HV. Who will ${v[1]}? ${pl}, SN. ${cap(v[1])}, V. ${cap(p[0])}, P. ${cap(p[0])} what? ${p[1]}, OP.`}}},
+ {pat:1,k:"c",g:3,d:4,hint:"It’s a command. Who is supposed to do it?",f(S){
+   const c=pick(S.cmd);
+   return {w:[["(You)","SP",true],[c[0],"V"],[c[1],"Adv"]],
+   ex:`It’s a command, so the subject is the understood you, SP. ${c[0]}, V. ${c[0]} how? ${c[1]}, Adv.`}}},
+ // ---- Pattern 2
+ {pat:2,k:"s",g:3,d:4,hint:"Ask: verb what? That answer is the DO.",f(S){
+   const pl=pick(S.players),t=pick(S.tv);
+   return {w:[["The","A"],[pl,"SN"],[t[0],"V-t"],["the","A"],[t[1],"DO"]],
+   ex:`Who ${t[0]}? ${pl}, SN. ${cap(t[0])} what? ${t[1]}, DO. Because it has a direct object, ${t[0]} is V-t.`}}},
+ {pat:2,k:"s",g:3,d:4,hint:"A person’s name can be the subject noun.",f(S,name){
+   const n=nm(name),t=pick(S.tv),oa=pick(sp(t[2]));
+   return {w:[[n,"SN"],[t[0],"V-t"],[art(oa),"A"],[oa,"Adj"],[t[1],"DO"]],
+   ex:`Who ${t[0]}? ${n}, SN. ${cap(t[0])} what? ${t[1]}, DO, so ${t[0]} is V-t. What kind of ${t[1]}? ${oa}, Adj.`}}},
+ {pat:2,k:"s",g:3,d:5,hint:"Words that answer “what kind?” are adjectives.",f(S){
+   const pl=pick(S.players),adj=pick(ADJ),t=pick(S.tv),oa=pick(sp(t[2]));
+   return {w:[["The","A"],[adj,"Adj"],[pl,"SN"],[t[0],"V-t"],[art(oa),"A"],[oa,"Adj"],[t[1],"DO"]],
+   ex:`Who ${t[0]}? ${pl}, SN. ${cap(t[0])} what? ${t[1]}, DO, so ${t[0]} is V-t. What kind of ${t[1]}? ${oa}, Adj. What kind of ${pl}? ${adj}, Adj.`}}},
+ {pat:2,k:"s",g:3,d:5,hint:"“He” and “she” are pronouns, not nouns.",f(S){
+   const pr=pick(["He","She"]),t=pick(S.tv),p=placeFor(S,[]);
+   return {w:[[pr,"SP"],[t[0],"V-t"],["the","A"],[t[1],"DO"],[p[0],"P"],["the","A"],[p[1],"OP"]],
+   ex:`${pr}, SP (subject pronoun). ${cap(t[0])} what? ${t[1]}, DO, so ${t[0]} is V-t. ${cap(p[0])}, P. ${cap(p[0])} what? ${p[1]}, OP.`}}},
+ {pat:2,k:"s",g:3,d:5,hint:"Two names joined by “and” are both CSN.",f(S,name){
+   let a,b; if(name){a=name;b=pick(NAMES.filter(n=>n!==name));} else [a,b]=two(NAMES);
+   if(Math.random()<.5)[a,b]=[b,a];
+   const t=pick(S.tv);
+   return {w:[[a,"CSN"],["and","C"],[b,"CSN"],[t[0],"V-t"],["the","A"],[t[1],"DO"]],
+   ex:`Who ${t[0]}? ${a} and ${b}, both CSN. And, C. ${cap(t[0])} what? ${t[1]}, DO, so ${t[0]} is V-t.`}}},
+ {pat:2,k:"q",g:4,d:6,hint:"Find the helping verb first. Then ask: verb what?",f(S){
+   const pl=pick(S.players),t=pick(S.tv),b=BASE[t[0]];
+   return {w:[["Did","HV"],["the","A"],[pl,"SN"],[b,"V-t"],["the","A"],[t[1],"DO"]],
+   ex:`Did helps the verb, HV. Who did ${b}? ${pl}, SN. ${cap(b)} what? ${t[1]}, DO, so ${b} is V-t.`}}},
+ {pat:2,k:"c",g:3,d:5,hint:"It’s a command with a direct object. Ask: verb what?",f(S){
+   const t=pick(S.tv),b=BASE[t[0]];
+   return {w:[["(You)","SP",true],[b,"V-t"],["the","A"],[t[1],"DO"]],
+   ex:`It’s a command, so the subject is the understood you, SP. ${cap(b)} what? ${t[1]}, DO, so ${b} is V-t.`}}},
+ // ---- Pattern 3
+ {pat:3,k:"s",g:4,d:8,hint:"Verb what? is the DO. To whom? is the IO, and it comes first.",f(S){
+   const [a,b]=two(S.players),o=pick(S.io),oa=pick(sp(o[2]));
+   return {w:[["The","A"],[a,"SN"],[o[0],"V-t"],["the","A"],[b,"IO"],[art(oa),"A"],[oa,"Adj"],[o[1],"DO"]],
+   ex:`Who ${o[0]}? ${a}, SN. ${cap(o[0])} what? ${o[1]}, DO. ${cap(o[0])} to whom? ${b}, IO. What kind of ${o[1]}? ${oa}, Adj.`}}},
+ {pat:3,k:"s",g:4,d:8,hint:"A name can be the indirect object. Ask: to whom?",f(S,name){
+   const pl=pick(S.players),n=nm(name),o=pick(S.io),oa=pick(sp(o[2]));
+   return {w:[["The","A"],[pl,"SN"],[o[0],"V-t"],[n,"IO"],[art(oa),"A"],[oa,"Adj"],[o[1],"DO"]],
+   ex:`Who ${o[0]}? ${pl}, SN. ${cap(o[0])} what? ${o[1]}, DO. ${cap(o[0])} to whom? ${n}, IO. What kind of ${o[1]}? ${oa}, Adj.`}}},
+ {pat:3,k:"q",g:4,d:9,hint:"Helping verb first. Then find the DO and ask to whom for the IO.",f(S){
+   const [a,b]=two(S.players),o=pick(S.io),oa=pick(sp(o[2])),bs=BASE[o[0]];
+   return {w:[["Did","HV"],["the","A"],[a,"SN"],[bs,"V-t"],["the","A"],[b,"IO"],[art(oa),"A"],[oa,"Adj"],[o[1],"DO"]],
+   ex:`Did helps the verb, HV. Who did ${bs}? ${a}, SN. ${cap(bs)} what? ${o[1]}, DO. ${cap(bs)} to whom? ${b}, IO. What kind of ${o[1]}? ${oa}, Adj.`}}},
+ {pat:3,k:"c",g:4,d:8,hint:"It’s a command. Find the DO, then ask to whom.",f(S){
+   const pl=pick(S.players),o=pick(S.io),oa=pick(sp(o[2])),bs=BASE[o[0]];
+   return {w:[["(You)","SP",true],[bs,"V-t"],["the","A"],[pl,"IO"],[art(oa),"A"],[oa,"Adj"],[o[1],"DO"]],
+   ex:`It’s a command, so the subject is the understood you, SP. ${cap(bs)} what? ${o[1]}, DO. ${cap(bs)} to whom? ${pl}, IO. What kind of ${o[1]}? ${oa}, Adj.`}}},
+ // ---- Pattern 4
+ {pat:4,k:"s",g:5,d:8,hint:"Does the noun after the verb rename the subject?",f(S){
+   const pl=pick(S.players),n=pick(sp(S.prn)),a=pick(PRNADJ);
+   return {w:[["The","A"],[pl,"SN"],["was","LV"],[art(a),"A"],[a,"Adj"],[n,"PrN"]],
+   ex:`Who was a ${a} ${n}? ${pl}, SN. Was links ${pl} to ${n}, LV. ${cap(n)} renames the subject, PrN. What kind of ${n}? ${a}, Adj.`}}},
+ {pat:4,k:"s",g:5,d:8,hint:"A name can be the subject. What noun renames it?",f(S,name){
+   const n0=nm(name),n=pick(sp(S.prn)),a=pick(PRNADJ);
+   return {w:[[n0,"SN"],["was","LV"],[art(a),"A"],[a,"Adj"],[n,"PrN"]],
+   ex:`Who was a ${a} ${n}? ${n0}, SN. Was links ${n0} to ${n}, LV. ${cap(n)} renames the subject, PrN. What kind of ${n}? ${a}, Adj.`}}},
+ {pat:4,k:"q",g:5,d:9,hint:"In this question the linking verb comes first.",f(S){
+   const pl=pick(S.players),n=pick(sp(S.prn)),a=pick(PRNADJ);
+   return {w:[["Was","LV"],["the","A"],[pl,"SN"],[art(a),"A"],[a,"Adj"],[n,"PrN"]],
+   ex:`Was is a linking verb, LV. Who was a ${n}? ${pl}, SN. ${cap(n)} renames the subject, PrN. What kind of ${n}? ${a}, Adj.`}}},
+ {pat:4,k:"c",g:5,d:7,hint:"“Be” is a linking verb.",f(S){
+   const n=pick(sp(S.prn)),a=pick(PRNADJ);
+   return {w:[["(You)","SP",true],["Be","LV"],[art(a),"A"],[a,"Adj"],[n,"PrN"]],
+   ex:`It’s a command, so the subject is the understood you, SP. Be is a linking verb, LV. ${cap(n)} renames you, PrN. What kind of ${n}? ${a}, Adj.`}}},
+ // ---- Pattern 5
+ {pat:5,k:"s",g:5,d:7,hint:"Does the word after the verb describe the subject?",f(S){
+   const pl=pick(S.players),p=pick(sp(S.pa));
+   return {w:[["The","A"],[pl,"SN"],["was","LV"],[p,"PA"]],
+   ex:`Who was ${p}? ${pl}, SN. Was links ${pl} to ${p}, LV. ${cap(p)} describes the subject, PA.`}}},
+ {pat:5,k:"s",g:5,d:9,hint:"How tired? How happy? That word is an adverb.",f(S){
+   const pl=pick(S.players),x=pick(["very","really","so"]),p=pick(sp(S.pa));
+   let adj=pick(ADJ);while(adj===p)adj=pick(ADJ);
+   return {w:[["The","A"],[adj,"Adj"],[pl,"SN"],["was","LV"],[x,"Adv"],[p,"PA"]],
+   ex:`Who was ${p}? ${pl}, SN. Was, LV. ${cap(p)} describes the subject, PA. How ${p}? ${x}, Adv. What kind of ${pl}? ${adj}, Adj.`}}},
+ {pat:5,k:"s",g:5,d:8,hint:"Whose? Then find the linking verb.",f(S){
+   const own=pick(POSSESSED),p=pick(sp(S.pa)),lv=own==="fans"?"were":"was";
+   return {w:[["The","A"],["team’s","PNA"],[own,"SN"],[lv,"LV"],[p,"PA"]],
+   ex:`Whose ${own}? team’s, PNA. Who ${lv} ${p}? ${own}, SN. ${cap(lv)} is a linking verb, LV. ${cap(p)} describes the subject, PA.`}}},
+ {pat:5,k:"q",g:5,d:8,hint:"In this question the linking verb comes first.",f(S){
+   const pl=pick(S.players),p=pick(sp(S.pa));
+   return {w:[["Was","LV"],["the","A"],[pl,"SN"],[p,"PA"]],
+   ex:`Was is a linking verb, LV. Who was ${p}? ${pl}, SN. ${cap(p)} describes the subject, PA.`}}},
+ {pat:5,k:"c",g:5,d:6,hint:"“Be” is a linking verb.",f(S){
+   const p=pick(CMDPA);
+   return {w:[["(You)","SP",true],["Be","LV"],[p,"PA"]],
+   ex:`It’s a command, so the subject is the understood you, SP. Be is a linking verb, LV. ${cap(p)} describes you, PA.`}}}
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function poolFor(grade,pats,types){
+  const kinds=new Set();
+  if(types.includes("D")||types.includes("E"))kinds.add("s");
+  if(types.includes("Int"))kinds.add("q");
+  if(types.includes("Imp"))kinds.add("c");
+  const base=T.filter(t=>pats.includes(t.pat)&&kinds.has(t.k));
+  const graded=base.filter(t=>t.g<=grade);
+  return graded.length>=3?graded:base;
+}
+
+function generate(st){
+  const S=SPORTS[st.sport],pool=poolFor(st.grade,st.pats,st.types);
+  // spread across selected patterns and kinds
+  let tpl=[];
+  while(tpl.length<20) tpl.push(...shuffle(pool.slice()));
+  tpl=tpl.slice(0,20).sort((a,b)=>a.d-b.d);
+  const seen=new Set();
+  return tpl.map(t=>{
+    let q,key,n=0;
+    do{ q=t.f(S,st.name); key=q.w.map(x=>x[0]).join(" "); }while(seen.has(key)&&n++<30);
+    seen.add(key);
+    q.w[0][0]=cap(q.w[0][0]);
+    let type;
+    if(t.k==="q") type="Int";
+    else if(t.k==="c") type="Imp";
+    else { const d=st.types.includes("D"),e=st.types.includes("E"); type=d&&e?(Math.random()<.3?"E":"D"):(e?"E":"D"); }
+    const mark=type==="Int"?"?":type==="E"?"!":".";
+    q.w[q.w.length-1][0]+=mark;
+    return {w:q.w,ex:q.ex,hint:t.hint,pat:t.pat,type};
+  });
+}
+/* ---------- sound ---------- */
+let ac=null;
+function actx(){
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();}
+  if(ac.state==="suspended")ac.resume();
+  return ac;
+}
+function tone(a,f,st,dur,type,vol){
+  const o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,st);
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+dur);
+  o.connect(g).connect(a.destination);o.start(st);o.stop(st+dur+.05);
+}
+function cheer(){
+  if(!soundOn)return;const a=actx();if(!a)return;const t=a.currentTime;
+  const len=Math.floor(a.sampleRate*1.9),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const n=a.createBufferSource();n.buffer=buf;
+  const bp=a.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1100;bp.Q.value=.5;
+  const g=a.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.25);g.gain.linearRampToValueAtTime(.22,t+1);g.gain.exponentialRampToValueAtTime(.001,t+1.9);
+  const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=8;lg.gain.value=.07;lfo.connect(lg).connect(g.gain);lfo.start(t);lfo.stop(t+1.9);
+  n.connect(bp).connect(g).connect(a.destination);n.start(t);n.stop(t+1.9);
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(a,f,t+i*.11,i===3?.6:.18,"triangle",.22));
+}
+function sad(){
+  if(!soundOn)return;const a=actx();if(!a)return;const t=a.currentTime;
+  const lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;lp.connect(a.destination);
+  [392,369.99,349.23,329.63].forEach((f,i)=>{
+    const st=t+i*.38,dur=i===3?1:.34,o=a.createOscillator(),g=a.createGain();
+    o.type="sawtooth";o.frequency.setValueAtTime(f,st);
+    if(i===3){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=6;lg.gain.value=7;l.connect(lg).connect(o.frequency);l.start(st);l.stop(st+dur);}
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.18,st+.04);g.gain.setValueAtTime(.18,st+dur*.7);g.gain.exponentialRampToValueAtTime(.001,st+dur);
+    o.connect(g).connect(lp);o.start(st);o.stop(st+dur+.05);
+  });
+}
+
+/* ---------- state ---------- */
+const KEY="grammar-allstars-v3";
+let soundOn=true;
+let state={settings:null,qs:[],idx:0,results:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings&&Array.isArray(s.qs))state=s;}catch(e){}
+try{soundOn=localStorage.getItem(KEY+"-sound")!=="off";}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+const soundBtn=document.getElementById("soundBtn");
+function paintSound(){soundBtn.textContent=soundOn?"Sound: on":"Sound: off";soundBtn.setAttribute("aria-pressed",soundOn)}
+soundBtn.onclick=()=>{soundOn=!soundOn;paintSound();try{localStorage.setItem(KEY+"-sound",soundOn?"on":"off")}catch(e){};if(soundOn)actx();};
+paintSound();
+
+document.getElementById("keygrid").innerHTML=
+  LABELS.map(([c,d])=>`<div><b>${c}</b> ${d}</div>`).join("")+
+  Object.entries(PAT).map(([n,c])=>`<div><b>P${n}</b> Pattern ${n}: ${c}</div>`).join("")+
+  Object.entries(TYPES).map(([c,t])=>`<div><b>${c}</b> ${t.name}: ${t.ask.toLowerCase()}</div>`).join("");
+const game=document.getElementById("game");
+function sport(){return SPORTS[state.settings.sport]}
+function gradeName(g){return {3:"3rd",4:"4th",5:"5th"}[g]}
+const DEFAULT_PATS={3:[1,2],4:[1,2,3],5:[1,2,3,4,5]};
+
+/* ---------- setup ---------- */
+function renderSetup(prev){
+  const s=prev||{name:"",grade:4,sport:"baseball",pats:DEFAULT_PATS[4],types:["D","E","Int","Imp"],classify:true};
+  document.documentElement.dataset.sport=s.sport;
+  game.innerHTML=`
+  <div class="setup">
+    <h2>Set up your game</h2>
+    <label class="lbl" for="nm">Player name (optional)</label>
+    <input type="text" id="nm" maxlength="14" autocomplete="off" value="${esc(s.name||"")}" placeholder="Your first name">
+    <fieldset><legend>Grade</legend><div class="chips">
+      ${[3,4,5].map(g=>`<label><input type="radio" name="grade" value="${g}" ${g==s.grade?"checked":""}><span>${gradeName(g)} grade</span></label>`).join("")}
+    </div></fieldset>
+    <fieldset><legend>Favorite sport</legend><div class="chips">
+      ${Object.entries(SPORTS).map(([k,v])=>`<label><input type="radio" name="sport" value="${k}" ${k===s.sport?"checked":""}><span>${v.emoji} ${v.name}</span></label>`).join("")}
+    </div></fieldset>
+    <fieldset><legend>Sentence patterns (pick one or more)</legend><div class="chips">
+      ${[1,2,3,4,5].map(n=>`<label><input type="checkbox" name="pat" value="${n}" ${s.pats.includes(n)?"checked":""}><span>Pattern ${n}: ${PAT[n]}</span></label>`).join("")}
+    </div></fieldset>
+    <fieldset><legend>Types of sentences (pick one or more)</legend><div class="chips">
+      ${Object.entries(TYPES).map(([c,t])=>`<label><input type="checkbox" name="type" value="${c}" ${s.types.includes(c)?"checked":""}><span>${t.ask} (${c})</span></label>`).join("")}
+    </div></fieldset>
+    <label class="check"><input type="checkbox" id="classify" ${s.classify?"checked":""}> Also classify each sentence’s pattern and type</label>
+    <p class="note">Picking a grade sets the usual patterns for that grade: 3rd grade Patterns 1–2, 4th grade Patterns 1–3, and 5th grade Patterns 1–5. You can change them. Every game makes 20 new sentences.</p>
+    <p class="err" id="err" role="alert"></p>
+    <button class="primary" id="start">Play ball!</button>
+  </div>`;
+  game.querySelectorAll('input[name=sport]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.sport=r.value});
+  game.querySelectorAll('input[name=grade]').forEach(r=>r.onchange=()=>{
+    const d=DEFAULT_PATS[r.value];
+    game.querySelectorAll('input[name=pat]').forEach(c=>c.checked=d.includes(+c.value));
+  });
+  document.getElementById("start").onclick=()=>{
+    actx();
+    let name=document.getElementById("nm").value.replace(/[^A-Za-z' -]/g,"").trim();
+    name=name?cap(name.split(" ")[0]):"";
+    const grade=+game.querySelector('input[name=grade]:checked').value;
+    const sp_=game.querySelector('input[name=sport]:checked').value;
+    const pats=[...game.querySelectorAll('input[name=pat]:checked')].map(c=>+c.value);
+    const types=[...game.querySelectorAll('input[name=type]:checked')].map(c=>c.value);
+    const classify=document.getElementById("classify").checked;
+    if(!pats.length||!types.length){document.getElementById("err").textContent=!pats.length?"Pick at least one sentence pattern.":"Pick at least one type of sentence.";return;}
+    const settings={name,grade,sport:sp_,pats,types,classify};
+    state={settings,qs:generate(settings),idx:0,results:[]};
+    save();render();window.scrollTo({top:0});
+  };
+}
+
+/* ---------- game ---------- */
+function scoreboardHTML(){
+  const S=sport(),r=state.results.filter(Boolean),done=state.idx>=state.qs.length;
+  return `<div class="board" aria-live="polite">
+    <div class="cell"><div class="lab">${S.turn}</div><div class="num">${done?"Final":`${state.idx+1}/${state.qs.length}`}</div></div>
+    <div class="cell"><div class="lab">${S.perfect}</div><div class="num" id="runs">${r.filter(x=>x.c===x.t).length}</div></div>
+    <div class="cell"><div class="lab">Answers right</div><div class="num" id="words">${r.reduce((a,x)=>a+x.c,0)}</div></div>
+  </div>`;
+}
+function updateBoard(){
+  const r=state.results.filter(Boolean);
+  document.getElementById("runs").textContent=r.filter(x=>x.c===x.t).length;
+  document.getElementById("words").textContent=r.reduce((a,x)=>a+x.c,0);
+}
+function hitFor(c,t){
+  const f=c/t,h=sport().hits;
+  if(f===1)return[h[4],4];if(f>=.75)return[h[3],3];if(f>=.5)return[h[2],2];if(c>0)return[h[1],1];return[h[0],0];
+}
+function fieldSVG(){
+  if(state.settings.sport==="baseball")return `<svg viewBox="0 0 200 200" role="img" aria-label="Baseball diamond">
+    <rect width="200" height="200" rx="16" fill="var(--grass)"/>
+    <polygon points="100,30 170,100 100,170 30,100" fill="var(--dirt)"/>
+    <polygon points="100,52 148,100 100,148 52,100" fill="var(--grass)"/>
+    <rect id="b2" class="base" x="91" y="21" width="18" height="18" transform="rotate(45 100 30)"/>
+    <rect id="b1" class="base" x="161" y="91" width="18" height="18" transform="rotate(45 170 100)"/>
+    <rect id="b3" class="base" x="21" y="91" width="18" height="18" transform="rotate(45 30 100)"/>
+    <polygon id="b4" class="base" points="90,162 110,162 110,172 100,180 90,172"/></svg>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Score meter">
+    <rect width="200" height="200" rx="16" fill="var(--grass)"/>
+    <text x="100" y="112" text-anchor="middle" font-size="84">${sport().emoji}</text>
+    ${[0,1,2,3].map(i=>`<circle id="b${i+1}" class="base" cx="${43+i*38}" cy="165" r="12"/>`).join("")}</svg>`;
+}
+function lightBases(n){["b1","b2","b3","b4"].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle("lit",i<n)})}
+
+/* every answer slot for the current sentence: words, then pattern and type */
+function slots(q){
+  const s=q.w.map(([word,lab,implied])=>({word,lab,implied,kind:"word"}));
+  if(state.settings.classify){
+    s.push({word:"Pattern",lab:"P"+q.pat,kind:"pat"});
+    s.push({word:"Type",lab:q.type,kind:"type"});
+  }
+  return s;
+}
+function wordLabels(){
+  const set=new Set(LABELS_BY_GRADE[state.settings.grade]);
+  state.qs.forEach(q=>q.w.forEach(x=>set.add(x[1])));
+  return [...set].sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base"}));
+}
+
+function render(){
+  if(!state.settings)return renderSetup();
+  document.documentElement.dataset.sport=state.settings.sport;
+  if(state.idx>=state.qs.length)return renderEnd();
+  const q=state.qs[state.idx],S=sport(),st=state.settings;
+  const opt=a=>`<option value="">?</option>`+a.map(c=>`<option value="${c}">${c}</option>`).join("");
+  const wordOpts=opt(wordLabels());
+  const patOpts=opt(st.pats.length===1?[1,2,3,4,5].map(n=>"P"+n):[1,2,3,4,5].map(n=>"P"+n));
+  const typeOpts=opt(["D","E","Imp","Int"]);
+  const sl=slots(q);
+  game.innerHTML=`
+    <div class="gamebar"><p>${st.name?esc(st.name)+"’s game: ":""}${gradeName(st.grade)} grade ${S.name.toLowerCase()} ${S.emoji}</p>
+      <div id="newWrap"><button class="small" id="newGame">New game</button></div></div>
+    ${scoreboardHTML()}
+    <div class="field">
+      <div class="diamond">${fieldSVG()}<div class="hitname" id="hitname"></div></div>
+      <div>
+        <p class="prompt">${S.turn} ${state.idx+1}: label each word${st.classify?", then the pattern and sentence type":""}</p>
+        <div class="words">
+          ${sl.map((x,i)=>`
+            <div class="tile${x.kind!=="word"?" meta":""}" id="t${i}">
+              <span class="w${x.implied?" implied":""}">${esc(x.word)}</span>
+              <select id="s${i}" aria-label="${x.kind==="word"?"Label for "+esc(x.word):esc(x.word)}">${x.kind==="pat"?patOpts:x.kind==="type"?typeOpts:wordOpts}</select>
+              <span class="fix" id="f${i}"></span>
+            </div>`).join("")}
+        </div>
+        <div class="actions">
+          <button class="primary" id="check">Check my labels</button>
+          <button id="hintBtn">Show hint</button>
+        </div>
+        <div id="hintBox"></div>
+        <div id="fb"></div>
+      </div>
+    </div>`;
+  document.getElementById("check").onclick=check;
+  document.getElementById("hintBtn").onclick=()=>{document.getElementById("hintBox").innerHTML=`<p class="hint">${q.hint}</p>`};
+  document.getElementById("newGame").onclick=askNewGame;
+}
+
+function askNewGame(){
+  const w=document.getElementById("newWrap");
+  w.innerHTML=`<span class="confirmrow">Start over? <button class="small primary" id="yesNew">Yes, new game</button><button class="small" id="noNew">Keep playing</button></span>`;
+  document.getElementById("yesNew").onclick=()=>{
+    const s=state.settings;state={settings:null,qs:[],idx:0,results:[]};save();renderSetup(s);window.scrollTo({top:0});
+  };
+  document.getElementById("noNew").onclick=()=>{
+    w.innerHTML=`<button class="small" id="newGame">New game</button>`;
+    document.getElementById("newGame").onclick=askNewGame;
+  };
+}
+
+function summaryLine(q){
+  const t=TYPES[q.type];
+  return `Pattern ${q.pat} (${PAT[q.pat]}). ${t.why}, so it’s ${t.name} (${q.type}).`;
+}
+function tipFor(x,picked){
+  if(x.kind==="pat") return `Find the core parts: ${PAT[+x.lab.slice(1)]}. That makes it Pattern ${x.lab.slice(1)}.`;
+  if(x.kind==="type"){const t=TYPES[x.lab];return `${t.why}, so it’s ${t.name} (${x.lab}).`;}
+  return (picked&&CLOSE[picked+">"+x.lab]) || WHY[x.lab] || "";
+}
+
+function check(){
+  const q=state.qs[state.idx],sl=slots(q);
+  let c=0;
+  sl.forEach((x,i)=>{
+    const v=document.getElementById("s"+i).value,tile=document.getElementById("t"+i);
+    tile.classList.remove("right","wrong");void tile.offsetWidth;
+    tile.classList.add(v===x.lab?"right":"wrong");
+    document.getElementById("f"+i).textContent="";
+    if(v===x.lab)c++;
+  });
+  const t=sl.length,perfect=c===t;
+  if(perfect)cheer();else sad();
+  if(!state.results[state.idx]){state.results[state.idx]={c,t};save();updateBoard();}
+  const scored=state.results[state.idx];
+  const [name,bases]=hitFor(scored.c,scored.t);
+  lightBases(bases);
+  document.getElementById("hitname").textContent=name;
+  const last=state.idx===state.qs.length-1;
+  document.getElementById("fb").innerHTML=`
+    <div class="feedback">
+      <h2>${perfect?"Every answer right!":`${c} of ${t} right`}</h2>
+      <div id="fbtext">${perfect?`<p>${q.ex} ${summaryLine(q)}</p>`:"<p>Red boxes need a new label. Change them and check again, or show the answers.</p>"}</div>
+      <div class="actions">
+        ${perfect?"":`<button id="show">Show answers</button>`}
+        <button class="primary" id="next">${last?"Finish the game":"Next "+sport().turn.toLowerCase()}</button>
+      </div>
+    </div>`;
+  const show=document.getElementById("show");
+  if(show)show.onclick=()=>{
+    const misses=[];
+    sl.forEach((x,i)=>{
+      const v=document.getElementById("s"+i).value;
+      if(v!==x.lab){
+        document.getElementById("f"+i).textContent="Answer: "+x.lab;
+        const who=x.kind==="word"?`“${esc(x.word.replace(/[.!?]$/,""))}”`:x.word;
+        misses.push(`<li><b>${who} is ${x.lab}.</b> ${v?`You picked ${v}. `:""}${tipFor(x,v)}</li>`);
+      }
+    });
+    document.getElementById("fbtext").innerHTML=
+      `<p><strong>Here’s how to fix it:</strong></p><ul class="guide">${misses.join("")}</ul>
+       <p><strong>The Shurley flow:</strong> ${q.ex} ${summaryLine(q)}</p>`;
+    show.hidden=true;
+  };
+  document.getElementById("next").onclick=()=>{state.idx++;save();render();window.scrollTo({top:0})};
+}
+
+function renderEnd(){
+  const S=sport(),st=state.settings,r=state.results.filter(Boolean);
+  const runs=r.filter(x=>x.c===x.t).length,right=r.reduce((a,x)=>a+x.c,0),total=state.qs.reduce((a,q)=>a+slots(q).length,0);
+  const who=st.name?esc(st.name)+", you":"You";
+  game.innerHTML=`
+    ${scoreboardHTML()}
+    <div class="end">
+      <h2>Game over!</h2>
+      <p>${who} scored <strong>${runs}</strong> ${S.perfect.toLowerCase()} out of ${state.qs.length} and got <strong>${right}</strong> of ${total} answers right.</p>
+      <p>${runs>=15?"That’s an all-star performance.":runs>=8?"Solid game. A little more practice and you’ll be in the big leagues.":"Every star starts somewhere. Play again and try to beat your score!"}</p>
+      <div class="actions" style="justify-content:center">
+        <button class="primary" id="again">Play again with new sentences</button>
+        <button id="change">Change settings</button>
+      </div>
+    </div>`;
+  if(runs>=10)cheer();
+  document.getElementById("again").onclick=()=>{state={settings:st,qs:generate(st),idx:0,results:[]};save();render();window.scrollTo({top:0});};
+  document.getElementById("change").onclick=()=>{state={settings:null,qs:[],idx:0,results:[]};save();renderSetup(st);};
+}
+
+render();
+</script>
+</body>
+</html>
