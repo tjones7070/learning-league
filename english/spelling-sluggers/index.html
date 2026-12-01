@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spelling Sluggers | Learning League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAF1E6; --surface:#FFFFFF; --ink:#13241A; --muted:#4D6255;
+  --grass:#2F6B3A; --grass-soft:#D6E7D0; --board:#16301F; --board-ink:#F2C230;
+  --dirt:#C99A6B; --stitch:#C8202F; --stitch-soft:#F8DADC; --line:#C5D6C0;
+  --ok:#24733A; --ok-soft:#DCF0DF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1C14; --surface:#17291D; --ink:#E8F0E6; --muted:#A7BBA9;
+    --grass:#6FBF7E; --grass-soft:#20402A; --board:#0A1510;
+    --dirt:#A97B4F; --stitch:#FF6B74; --stitch-soft:#3F1E22; --line:#2C4634;
+    --ok:#7FD48F; --ok-soft:#1E3F27;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1C14; --surface:#17291D; --ink:#E8F0E6; --muted:#A7BBA9;
+  --grass:#6FBF7E; --grass-soft:#20402A; --board:#0A1510;
+  --dirt:#A97B4F; --stitch:#FF6B74; --stitch-soft:#3F1E22; --line:#2C4634;
+  --ok:#7FD48F; --ok-soft:#1E3F27;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.top .btns{display:flex;gap:8px;flex-wrap:wrap}
+h1{font-family:"Graduate","Rockwell","Georgia",serif;font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 6px;color:var(--grass)}
+.sub{margin:0 0 20px;color:var(--muted)}
+h2{font-family:"Graduate","Rockwell",serif;font-weight:400;color:var(--grass);margin:0 0 14px;font-size:26px;line-height:1.2}
+
+button{font:inherit;font-weight:800;font-size:17px;border-radius:999px;padding:10px 20px;cursor:pointer;border:2px solid var(--grass);background:transparent;color:var(--grass)}
+button.primary{background:var(--grass);color:var(--surface)}
+button.small{font-size:15px;padding:6px 14px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,input:focus-visible+span{outline:3px solid var(--board-ink);outline-offset:2px}
+
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:20px}
+.panel+.panel{margin-top:16px}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend,.lbl{font-weight:800;margin-bottom:8px;display:block;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer;position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.chips input:checked+span{border-color:var(--grass);background:var(--grass);color:var(--surface)}
+.swatches span{width:40px;height:40px;padding:0;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line)}
+.swatches input:checked+span{box-shadow:0 0 0 3px var(--ink);border-color:var(--surface)}
+.note{color:var(--muted);font-size:16px;margin:6px 0 0}
+input[type=text]{font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px}
+.teamcard{border:2px solid var(--line);border-radius:14px;padding:16px;border-top:10px solid var(--tc)}
+.teamcard h3{margin:0 0 12px;font-size:20px}
+.teamcard fieldset{margin-bottom:14px}
+
+/* scoreboard */
+.board{background:var(--board);border-radius:12px;padding:12px;box-shadow:inset 0 0 0 4px #24452F;color:#DCE8DD;margin-bottom:16px}
+.scroll{overflow-x:auto}
+.board table{border-collapse:collapse;width:100%;min-width:300px}
+.board th,.board td{text-align:center;padding:4px 5px;font-family:"Graduate","Rockwell",serif;font-weight:400}
+.board th{font-size:14px;color:#9FB8A5}
+.board th.now{color:var(--board-ink)}
+.board td{font-size:22px;color:var(--board-ink);min-width:26px}
+.board td.tn{text-align:left;font-family:"Nunito",sans-serif;font-weight:800;font-size:16px;color:#F2F5F0;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.board td.tot{font-size:26px;border-left:2px solid #2E5A3C}
+.board tr.up td.tn::after{content:" ◂";color:var(--board-ink)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:8px;padding-top:8px;border-top:2px solid #2E5A3C;font-size:15px;font-weight:700}
+.outs i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--board-ink);margin-left:4px;vertical-align:-1px}
+.outs i.on{background:#E2453A;border-color:#E2453A}
+
+.field{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start}
+@media (max-width:640px){.field{grid-template-columns:1fr}.diamond{max-width:190px;margin:0 auto}}
+.diamond svg{width:100%;height:auto;display:block}
+.base{fill:#FFFFFF;stroke:#8A8A80;stroke-width:2;transition:fill .35s}
+.upnext{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:0 0 14px;padding:8px 14px;border-radius:12px;background:var(--tc);color:var(--tcink)}
+.upnext small{font-weight:700;font-size:15px;opacity:.9;margin-left:auto}
+
+.hits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hit{border-radius:14px;padding:12px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border-width:3px;background:var(--bg)}
+.hit b{font-family:"Graduate","Rockwell",serif;font-weight:400;font-size:22px;color:var(--grass)}
+.hit span{font-size:14px;color:var(--muted);font-weight:700}
+.hit .pips{letter-spacing:2px;font-size:14px;color:var(--grass)}
+
+.spell .hear{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.spell .count{color:var(--muted);font-weight:700;font-size:16px}
+.spell input[type=text]{width:100%;font-size:28px;font-weight:800;letter-spacing:3px;padding:10px 14px;margin-bottom:12px}
+.spell .row{display:flex;flex-wrap:wrap;gap:10px}
+button.mic.on{background:var(--stitch);border-color:var(--stitch);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.msg{color:var(--stitch);font-weight:800;margin:10px 0 0;min-height:1em}
+
+.result{text-align:center;padding:10px 0}
+.call{font-family:"Graduate","Rockwell",serif;font-size:clamp(38px,9vw,60px);line-height:1.05;margin:0 0 8px}
+.call.good{color:var(--ok)} .call.bad{color:var(--stitch)}
+.result p{margin:0 0 10px}
+.word{font-size:24px;font-weight:800;letter-spacing:2px}
+.word s{color:var(--stitch)}
+.result .scorebox{display:inline-block;margin:6px 0 14px;padding:10px 18px;border-radius:12px;font-weight:800;font-size:20px;background:var(--tc);color:var(--tcink)}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.end{text-align:center}
+.end .call{color:var(--grass)}
+.end .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.board td.hc{font-size:18px;color:#DCE8DD}
+.status.sm{border-top:0;margin-top:2px;padding-top:0;font-size:14px;color:#9FB8A5}
+select{font:inherit;font-size:18px;font-weight:700;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(340px,100%);cursor:pointer}
+select:focus-visible{outline:3px solid var(--board-ink);outline-offset:2px}
+.rules{margin:0 0 18px}
+.def{margin:-4px 0 14px;font-weight:700;font-size:18px;color:var(--grass)}
+.def:empty{display:none}
+.cpuwait{font-weight:800;font-size:20px;margin:18px 0}
+.dots i{font-style:normal;animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.backlink{display:inline-block;margin-bottom:14px;font-weight:800;color:var(--grass);text-decoration:none}
+.backlink:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../index.html">Back to English &amp; Language Arts</a>
+  <div class="top">
+    <h1>Spelling Sluggers</h1>
+    <div class="btns">
+      <button class="small" id="soundBtn" aria-pressed="true">Sound: on</button>
+      <button class="small" id="newBtn" hidden>New game</button>
+    </div>
+  </div>
+  <p class="sub">Pick your hit, hear the word, and spell it right to run the bases. Miss it and you’re out!</p>
+  <div id="game"></div>
+</div>
+
+<script>
+/* ---------- words: band 0 (easiest) to 15 (hardest); band = grade + hit tier ---------- */
+const BANDS=[
+ ["cat","dog","sun","hat","web","big","run","sit","map","pig","bed","cup","bus","fox","hen","top"],
+ ["fish","jump","milk","duck","sand","nest","bell","frog","ship","hand","lamp","sock","clap","drum","swim","best"],
+ ["tree","play","star","book","cake","kite","plant","boat","home","bike","snow","green","smile","train","sleep","game"],
+ ["friend","mouse","house","money","apple","happy","chair","light","water","cloud","story","around","little","school","shirt","bright"],
+ ["because","garden","people","animal","outside","surprise","family","pencil","kitchen","morning","thunder","wonder","castle","button","laugh","travel"],
+ ["favorite","beautiful","different","important","together","answer","thought","enough","minute","island","neighbor","tomorrow","library","picture","journey","special"],
+ ["adventure","knowledge","separate","character","decision","imagine","language","attention","government","vegetable","temperature","February","Wednesday","calendar","necessary","ocean"],
+ ["experience","environment","restaurant","beginning","disappear","exaggerate","independent","occasion","opportunity","recommend","schedule","tongue","guarantee","rhythm","thorough","column"],
+ ["accommodate","conscience","definitely","embarrass","maintenance","mischievous","noticeable","occurrence","perseverance","privilege","questionnaire","silhouette","threshold","unanimous","vacuum","lieutenant"],
+ ["acquaintance","beneficial","campaign","colleague","committee","curiosity","disastrous","eligible","fascinate","foreign","hygiene","mortgage","parallel","pursue","rehearse","sincerely"],
+ ["abundance","achievement","apparent","conscious","criticism","deceive","dilemma","exhilarate","fluorescent","grievance","harass","inoculate","jewelry","leisure","miniature","occurred"],
+ ["amateur","apparatus","belligerent","cemetery","commitment","discipline","hypocrisy","irresistible","maneuver","memento","millionaire","nuisance","pastime","possession","prejudice","sergeant"],
+ ["catastrophe","dichotomy","hierarchy","indispensable","jeopardy","kindergarten","malfeasance","playwright","precede","reminiscence","renaissance","supersede","zucchini","ecstasy","tyranny","vengeance"],
+ ["bureaucracy","camouflage","connoisseur","entrepreneur","pneumonia","idiosyncrasy","liaison","millennium","onomatopoeia","pharaoh","rendezvous","surveillance","chrysanthemum","conscientious","acquiesce","mnemonic"],
+ ["annihilate","asthma","chauffeur","fuchsia","gauge","handkerchief","labyrinth","minuscule","misspell","paraphernalia","pharmaceutical","pseudonym","sacrilegious","vacillate","dachshund","pterodactyl"],
+ ["bourgeoisie","chiaroscuro","daguerreotype","eleemosynary","hemorrhage","logorrhea","mellifluous","obsequious","pusillanimous","sesquipedalian","syzygy","triskaidekaphobia","ubiquitous","vichyssoise","prestidigitation","sesquicentennial"]
+];
+const THEME_DATA={
+ science:["Science",["sun mud wet hot","rock wind heat soil","seed leaf moon stem","plant earth cloud magnet","energy planet insect liquid","gravity oxygen orbit fossil mineral","habitat electric volcano skeleton","experiment molecule organism nucleus","hypothesis atmosphere vertebrate evaporation","photosynthesis chlorophyll ecosystem magnitude","mitochondria chromosome centrifugal precipitation","thermodynamics electromagnetic hydrochloric isotope","equilibrium phosphorescence eukaryote","bioluminescence paleontologist hypothalamus stoichiometry","ichthyology endoplasmic polymerization","electroencephalogram otorhinolaryngology deoxyribonucleic"]],
+ math:["Math",["six ten zero dot","plus half more less","three seven minus equal","number circle square twelve","divide fraction eleven triangle","multiply decimal hundred measure","rectangle perimeter thousand numerator quotient","denominator percentage diameter symmetry","parallelogram perpendicular circumference geometry","quadrilateral coefficient exponent polygon","hypotenuse trapezoid isosceles probability","logarithm polynomial asymptote parabola","trigonometry quadratic rhombus integral","icosahedron dodecahedron hyperbola logarithmic","parallelepiped Pythagorean infinitesimal icosidodecahedron","rhombicosidodecahedron heptadecagon"]],
+ social:["Geography & history",["map bay fort","flag hill town king","lake river state queen","north south ocean city","desert valley mountain president","continent explorer colony pioneer","equator election citizen kingdom","hemisphere latitude longitude democracy","constitution independence archipelago peninsula","legislature Mediterranean amendment Mississippi","Massachusetts parliament sovereignty emancipation","Connecticut Philippines bicameral Mesopotamia","Albuquerque totalitarian Kilimanjaro","Czechoslovakia Liechtenstein Kyrgyzstan","Tegucigalpa Ouagadougou","Antananarivo"]],
+ sports:["Sports",["bat run net hit","ball kick swim golf","base goal team score","catch pitch coach throw","soccer hockey tennis inning","referee umpire stadium dugout","basketball volleyball gymnastics champion","tournament lacrosse bleachers quarterback","equipment championship wrestling marathon","badminton decathlon javelin pentathlon","sportsmanship intramural gymnasium rhythmic","racquetball bobsleigh slalom conditioning","steeplechase toboggan regatta triathlon","taekwondo kinesiology physiotherapy","equestrian orienteering","unsportsmanlike"]],
+ animals:["Animals & dinosaurs",["cat dog pig hen","frog duck fish bird","snake sheep mouse goat","rabbit turtle monkey tiger","giraffe penguin zebra eagle","dolphin squirrel octopus elephant","crocodile kangaroo butterfly cheetah","rhinoceros chimpanzee porcupine flamingo","hippopotamus chameleon salamander armadillo","orangutan tarantula wildebeest platypus","piranha chinchilla ocelot narwhal","axolotl aardvark triceratops","brachiosaurus stegosaurus tyrannosaurus","archaeopteryx ichthyosaur Chihuahua","Weimaraner pachycephalosaurus","parasaurolophus micropachycephalosaurus"]],
+ food:["Food",["egg jam ham nut","milk corn rice soup","bread grape toast lemon","cheese banana carrot cookie","sandwich pancake pretzel popcorn","spaghetti chocolate broccoli tomatoes","avocado lasagna burrito pineapple","macaroni raspberry cauliflower guacamole","zucchini mozzarella cantaloupe quesadilla","croissant cappuccino enchilada artichoke","fettuccine asparagus pomegranate tortellini","prosciutto bruschetta ratatouille quinoa","vinaigrette focaccia gnocchi","bouillabaisse hollandaise bourguignon","vichyssoise charcuterie","Worcestershire"]],
+ silent:["Silent letters",["","lamb comb thumb","knife climb ghost","wrist listen knock half","knuckle wrong often calm","whistle honest doubt","autumn rhyme wrinkle guilty","knowledge column salmon debt","subtle solemn campaign receipt","psychology condemn gnome","pneumatic psalm gnarled yacht","asthma ptomaine vignette","pneumonia phlegm diaphragm","mnemonic pterodactyl bourgeois","apropos ptarmigan chamois","pneumoencephalogram"]],
+ compound:["Compound words",["","sunset bedbug catnip","rainbow cupcake sandbox","football bedroom sunshine","homework outside popcorn","butterfly snowflake grandmother","thunderstorm skateboard watermelon","grasshopper fingerprint earthquake","wheelbarrow nevertheless breakthrough","furthermore bookkeeper roommate","whatsoever headquarters nonetheless","thoroughfare wherewithal heretofore","notwithstanding","hereinafter thenceforth","aforementioned henceforward",""]]
+};
+const THEMES={mixed:{name:"Mixed words (no theme)",bands:BANDS}};
+Object.entries(THEME_DATA).forEach(([k,[name,b]])=>THEMES[k]={name,bands:b.map(s=>s.split(" ").filter(Boolean))});
+const GRADES=["K","1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th","11th","12th"];
+const HITS=[
+ {name:"Single",bases:1,tag:"Easier word"},
+ {name:"Double",bases:2,tag:"Medium word"},
+ {name:"Triple",bases:3,tag:"Hard word"},
+ {name:"Home run",bases:4,tag:"Hardest word"}
+];
+const LEVELS={easy:{name:"Easy",w:[55,30,12,3]},medium:{name:"Medium",w:[40,30,18,9,3]},hard:{name:"Hard",w:[30,27,20,13,7,3]},expert:{name:"Expert",w:[20,24,22,16,10,8]}};
+const CPU_NAMES=["Thunder Squirrels","Rocket Rabbits","Banana Bandits","Pickle Pirates","Lightning Llamas","Taco Titans","Moon Mammoths","Waffle Wizards","Cosmic Cobras","Grumpy Gophers","Turbo Turtles","Jelly Jaguars","Nacho Narwhals","Robo Rhinos","Sizzling Sloths","Bubblegum Bison","Meatball Moose","Pancake Panthers"];
+const COLORS=[["Red","#C8202F"],["Navy","#1F3A68"],["Royal blue","#2462C4"],["Green","#2F7D3A"],["Orange","#E06A1B"],["Purple","#6B3FA0"],["Gold","#E0B020"],["Teal","#138A8A"],["Pink","#D63C84"],["Black","#1A1A1A"]];
+const hexOf=n=>(COLORS.find(c=>c[0]===n)||COLORS[0])[1];
+function inkOn(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return (0.299*r+0.587*g+0.114*b)>160?"#13241A":"#FFFFFF"}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rpick=a=>a[Math.floor(Math.random()*a.length)];
+function sample(w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0}
+
+/* ---------- sound ---------- */
+let ac=null,soundOn=true;
+function actx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();}if(ac.state==="suspended")ac.resume();return ac}
+function tone(a,f,st,dur,type,vol){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,st);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+dur);o.connect(g).connect(a.destination);o.start(st);o.stop(st+dur+.05)}
+function noise(a,st,dur,filterType,freq,q,peak,lfoRate){
+  const len=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const n=a.createBufferSource();n.buffer=buf;
+  const f=a.createBiquadFilter();f.type=filterType;f.frequency.setValueAtTime(freq,st);f.Q.value=q;
+  const g=a.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(peak,st+Math.min(.3,dur*.2));g.gain.linearRampToValueAtTime(peak*.75,st+dur*.6);g.gain.exponentialRampToValueAtTime(.001,st+dur);
+  if(lfoRate){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=lfoRate;lg.gain.value=peak*.25;l.connect(lg).connect(g.gain);l.start(st);l.stop(st+dur)}
+  n.connect(f).connect(g).connect(a.destination);n.start(st);n.stop(st+dur);return f;
+}
+function crack(){if(!soundOn)return;const a=actx();if(!a)return;const t=a.currentTime;noise(a,t,.08,"highpass",1800,.7,.6);tone(a,190,t,.09,"square",.18)}
+function bigCheer(){if(!soundOn)return;const a=actx();if(!a)return;const t=a.currentTime+.1;
+  noise(a,t,4,"bandpass",1000,.4,.5,9);noise(a,t+.4,3.4,"bandpass",2200,.6,.2,11);
+  [[392,0,.18],[523.25,.2,.18],[659.25,.4,.18],[783.99,.6,.35],[659.25,1.05,.16],[783.99,1.25,.8]].forEach(([f,s,d])=>{tone(a,f,t+s,d,"square",.09);tone(a,f*2,t+s,d,"triangle",.07)});}
+function groan(delay=.6){if(!soundOn)return;const a=actx();if(!a)return;const t=a.currentTime+delay;const f=noise(a,t,1.4,"lowpass",800,1,.3);f.frequency.exponentialRampToValueAtTime(250,t+1.4)}
+
+/* ---------- speech out ---------- */
+let voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Google|Samantha|Alex|Aaron/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function hush(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+function say(text,{rate=.85,pitch=1,cancel=true}={}){
+  if(!soundOn||!("speechSynthesis" in window))return;
+  if(cancel)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang="en-US";u.rate=rate;u.pitch=pitch;u.volume=1;speechSynthesis.speak(u);
+}
+function sayWord(w){say(`Your word is: ${w}.`,{rate:.8});say(`${w}.`,{rate:.7,cancel:false})}
+function umpire(){say("You're... OUT!",{rate:.75,pitch:.55})}
+
+/* ---------- speech in (spoken letters) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LETTER={a:"a",ay:"a",eh:"a",b:"b",be:"b",bee:"b",c:"c",see:"c",sea:"c",si:"c",cee:"c",d:"d",dee:"d",e:"e",f:"f",ef:"f",eff:"f",g:"g",gee:"g",ji:"g",h:"h",aitch:"h",age:"h",each:"h",i:"i",eye:"i",aye:"i",j:"j",jay:"j",k:"k",kay:"k",cay:"k",l:"l",el:"l",ell:"l",elle:"l",m:"m",em:"m",n:"n",en:"n",o:"o",oh:"o",owe:"o",p:"p",pee:"p",pea:"p",q:"q",queue:"q",cue:"q",r:"r",are:"r",ar:"r",s:"s",es:"s",ess:"s",t:"t",tea:"t",tee:"t",u:"u",you:"u",yu:"u",v:"v",vee:"v",w:"w",x:"x",ex:"x",y:"y",why:"y",z:"z",zee:"z",zed:"z"};
+function lettersFrom(text){
+  return text.toLowerCase().replace(/double[\s-]?(you|u)/g," w ").split(/[\s,.\-]+/)
+    .map(t=>t.replace(/[^a-z]/g,"")).filter(Boolean).map(t=>LETTER[t]||t).join("");
+}
+let rec=null,listening=false;
+function stopListening(){if(rec){try{rec.stop()}catch(e){}}listening=false;paintMic()}
+function paintMic(){const b=document.getElementById("micBtn");if(!b)return;b.classList.toggle("on",listening);b.textContent=listening?"■ Stop listening":"🎤 Say the letters"}
+function toggleListen(){
+  const msg=document.getElementById("msg");
+  if(listening){stopListening();return}
+  if(!SR){msg.textContent="Voice letters work in Chrome, Edge, or Safari. Type the letters instead.";return}
+  hush();
+  rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=" "+e.results[i][0].transcript;document.getElementById("ans").value=lettersFrom(t)};
+  rec.onerror=e=>{msg.textContent=(e.error==="not-allowed"||e.error==="service-not-allowed")?"The microphone is blocked. Allow it in your browser, or type the letters.":"Didn’t catch that. Tap the mic and try again, saying one letter at a time.";listening=false;paintMic()};
+  rec.onend=()=>{listening=false;paintMic()};
+  try{rec.start();listening=true;msg.textContent="Say each letter slowly, then tap Swing!";}catch(e){msg.textContent="Couldn’t start the microphone. Type the letters instead."}
+  paintMic();
+}
+
+/* ---------- state ---------- */
+const KEY="spelling-sluggers-v2";
+let cfg={players:1,teams:[{name:"Sluggers",color:"Red",grade:4},{name:"Rockets",color:"Royal blue",grade:4}],innings:3,order:"turns",theme:"mixed",level:"medium"};
+let S=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(s.cfg)cfg={...cfg,...s.cfg};if(s.S&&!s.S.over)S=s.S;}}catch(e){}
+try{soundOn=localStorage.getItem(KEY+"-sound")!=="off"}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}}
+const game=document.getElementById("game"),newBtn=document.getElementById("newBtn"),soundBtn=document.getElementById("soundBtn");
+function paintSound(){soundBtn.textContent=soundOn?"Sound: on":"Sound: off";soundBtn.setAttribute("aria-pressed",soundOn)}
+soundBtn.onclick=()=>{soundOn=!soundOn;paintSound();try{localStorage.setItem(KEY+"-sound",soundOn?"on":"off")}catch(e){};if(soundOn)actx();else hush()};
+paintSound();
+let cpuTimer=null,quitArmed=null;
+function disarmQuit(){clearTimeout(quitArmed);quitArmed=null;newBtn.textContent="New game";newBtn.classList.remove("primary")}
+newBtn.onclick=()=>{
+  if(!quitArmed){newBtn.textContent="Tap again to quit";newBtn.classList.add("primary");quitArmed=setTimeout(disarmQuit,4000);return}
+  disarmQuit();stopListening();hush();clearTimeout(cpuTimer);cpuTimer=null;S=null;save();render();window.scrollTo(0,0);
+};
+
+const team=i=>S.cfg.teams[i];
+const total=i=>S.st[i].line.reduce((a,b)=>a+(b||0),0);
+const isFinal=()=>S.inning>=S.cfg.innings;
+const orderNow=()=>S.cfg.vsCpu?"halves":S.cfg.order;
+const isCpu=i=>S.cfg.vsCpu&&i===0;
+/* run limit for this inning: 5, plus whatever the team trailed by when the inning started */
+const capOf=i=>S.caps?S.caps[i]:5;
+function setCaps(){const a=total(0),b=total(1);S.caps=[5+Math.max(0,b-a),5+Math.max(0,a-b)]}
+
+let usedWords=new Set();
+function pickWord(grade,tier){
+  const bands=(THEMES[S.cfg.theme]||THEMES.mixed).bands,target=Math.min(bands.length-1,grade+tier);
+  const order=[...bands.keys()].sort((a,b)=>{const da=Math.abs(a-target),db=Math.abs(b-target);if(da!==db)return da-db;return tier<2?a-b:b-a});
+  for(let pass=0;pass<2;pass++){
+    for(const b of order){const left=bands[b].filter(w=>!usedWords.has(w));if(left.length){const w=rpick(left);usedWords.add(w);return w}}
+    usedWords.clear();
+  }
+  return "baseball";
+}
+function startGame(){
+  usedWords=new Set();
+  const kid={...cfg.teams[0]};
+  let teams;
+  if(cfg.players===1){
+    const cpuColor=rpick(COLORS.filter(c=>c[0]!==kid.color))[0];
+    teams=[{name:rpick(CPU_NAMES),color:cpuColor,grade:0},kid];
+  }else teams=[kid,{...cfg.teams[1]}];
+  S={cfg:{innings:cfg.innings,order:cfg.order,theme:cfg.theme,level:cfg.level,vsCpu:cfg.players===1,teams},
+     inning:1,bat:0,phase:cfg.players===1?"cpu":"pick",tier:null,word:null,last:null,cpuLast:null,over:false,
+     st:[0,1].map(()=>({bases:[0,0,0],outs:0,line:[],hits:0,done:false}))};
+  setCaps();save();render();
+}
+
+/* what happens after the current play */
+function decide(){
+  const st=S.st,d0=st[0].done,d1=st[1].done;
+  if(isFinal()){
+    if(d0&&d1)return total(0)===total(1)?{inning:true}:{over:true};
+    if(d0&&total(1)>total(0))return {over:true};
+    if(orderNow()==="halves")return d0?{who:1}:{who:0};
+    const o=1-S.bat;
+    if(!st[o].done)return {who:o};
+    return {who:S.bat};
+  }
+  if(orderNow()==="halves"){if(!d0)return {who:0};if(!d1)return {who:1};return {inning:true}}
+  const o=1-S.bat;
+  if(!st[o].done)return {who:o};
+  if(!st[S.bat].done)return {who:S.bat};
+  return {inning:true};
+}
+function next(){
+  hush();
+  const a=decide();
+  if(a.over)S.over=true;
+  else if(a.inning){S.inning++;S.st.forEach(s=>{s.bases=[0,0,0];s.outs=0;s.done=false});S.bat=0;setCaps()}
+  else S.bat=a.who;
+  if(!S.over){S.phase=isCpu(S.bat)?"cpu":"pick";S.word=null}
+  save();render();window.scrollTo(0,0);
+}
+function nextLabel(){
+  const a=decide();
+  if(a.over)return "See the final score";
+  if(a.inning)return isFinal()?"Play extra innings":`Start inning ${S.inning+1}`;
+  if(isCpu(a.who))return `${team(0).name} bat next`;
+  if(S.cfg.vsCpu)return S.phase==="cpuResult"?"Your turn to bat":"Next batter";
+  return a.who===S.bat?`${team(a.who).name}: next batter`:`${team(a.who).name} bat next`;
+}
+
+/* ---------- computer half-inning ---------- */
+function cpuHalf(){
+  const s=S.st[0],ix=S.inning-1;
+  let runs=sample(LEVELS[S.cfg.level].w);
+  if(!isFinal())runs=Math.min(runs,capOf(0));
+  const hits=runs===0?ri(0,2):Math.max(1,runs-1+ri(0,2));
+  s.line[ix]=runs;s.hits+=hits;s.outs=3;s.done=true;
+  S.cpuLast={runs,hits};S.phase="cpuResult";save();render();
+  for(let k=0;k<Math.min(hits,4);k++)setTimeout(crack,k*260);
+  if(runs>=2)groan(.9);
+}
+
+/* ---------- word definitions (built in, no internet needed) ---------- */
+const DEFS={"cat":"a small furry pet that meows","dog":"a furry pet that barks and wags its tail","sun":"the bright star that lights and warms Earth","hat":"something you wear on your head","web":"a net a spider spins to catch bugs","big":"very large in size","run":"to move fast on your feet","sit":"to rest on a chair or seat","map":"a drawing that shows where places are","pig":"a pink farm animal that oinks","bed":"furniture you sleep in at night","cup":"a small container you drink from","bus":"a big vehicle that carries many riders","fox":"a wild animal with red fur and a bushy tail","hen":"a female chicken","top":"the highest part of something","fish":"an animal that lives and swims in water","jump":"to push off the ground into the air","milk":"a white drink that comes from cows","duck":"a bird that swims and quacks","sand":"tiny grains found on beaches","nest":"a home a bird builds for its eggs","bell":"a metal object that rings","frog":"a green hopping animal that croaks","ship":"a very large boat","hand":"the body part at the end of your arm","lamp":"a light you turn on in a room","sock":"a soft covering you wear on your foot","clap":"to hit your hands together to make noise","drum":"an instrument you hit to make a beat","swim":"to move through water using arms and legs","best":"better than all the others","tree":"a tall plant with a trunk and leaves","play":"to have fun with games or toys","star":"a ball of fire that twinkles in the night sky","book":"pages with words, bound together to read","cake":"a sweet baked dessert for birthdays","kite":"a toy that flies in the wind on a string","plant":"a living thing that grows in soil","boat":"something that floats and carries people on water","home":"the place where you live","bike":"a two-wheeled ride you pedal","snow":"cold white flakes that fall in winter","green":"the color of grass","smile":"a happy look on your face","train":"a long vehicle that runs on tracks","sleep":"to rest with your eyes closed at night","game":"something you play by rules for fun","friend":"someone you like and enjoy being with","mouse":"a tiny animal with a long tail and squeak","house":"a building where a family lives","money":"coins and bills used to buy things","apple":"a round red or green fruit","happy":"feeling glad and cheerful","chair":"a seat with a back and legs","light":"what lets us see; the opposite of dark","water":"the clear liquid we drink","cloud":"a white or gray puff floating in the sky","story":"a tale about people or events","around":"on every side of something","little":"small in size","school":"a place where kids go to learn","shirt":"clothing worn on the top of your body","bright":"shining with lots of light","because":"for the reason that","garden":"a place where flowers or vegetables are grown","people":"men, women, and children","animal":"a living creature like a dog or bird","outside":"not indoors, in the open air","surprise":"something you did not expect","family":"parents, children, and relatives","pencil":"a writing tool with lead and an eraser","kitchen":"the room where food is cooked","morning":"the early part of the day","thunder":"the loud boom during a storm","wonder":"to think about and be curious","castle":"a big stone home for kings and queens","button":"a small round thing that fastens clothes","laugh":"the sound you make when something is funny","travel":"to go on a trip to another place","favorite":"the one you like most","beautiful":"very pretty to look at","different":"not the same","important":"matters a lot","together":"with each other","answer":"a reply to a question","thought":"an idea in your mind","enough":"as much as you need","minute":"sixty seconds of time","island":"land with water all around it","neighbor":"a person who lives next door","tomorrow":"the day after today","library":"a place where you borrow books","picture":"a drawing or photo","journey":"a long trip","special":"better or different from the usual","adventure":"an exciting and daring experience","knowledge":"what you know and have learned","separate":"to pull apart or keep apart","character":"a person in a story","decision":"a choice you make","imagine":"to picture something in your mind","language":"words people use to speak and write","attention":"careful watching or listening","government":"the group that runs a country or state","vegetable":"a plant food like carrots or peas","temperature":"how hot or cold something is","february":"the second month of the year","wednesday":"the day after Tuesday","calendar":"a chart showing days and months","necessary":"needed; must have","ocean":"a huge body of salt water","experience":"something you have done or lived through","environment":"the natural world around us","restaurant":"a place where you pay to eat meals","beginning":"the start of something","disappear":"to go out of sight","exaggerate":"to make something sound bigger than it is","independent":"able to do things on your own","occasion":"a special event or time","opportunity":"a good chance to do something","recommend":"to suggest something as good","schedule":"a plan of when things happen","tongue":"the part of your mouth that tastes food","guarantee":"a promise that something will happen","rhythm":"a steady beat in music","thorough":"careful and complete","column":"a tall post, or a line going up and down","accommodate":"to make room for or help someone","conscience":"the inner sense of right and wrong","definitely":"for sure; without doubt","embarrass":"to make someone feel silly or shy","maintenance":"keeping something in good working shape","mischievous":"playful in a naughty way","noticeable":"easy to see or spot","occurrence":"something that happens","perseverance":"not giving up when things are hard","privilege":"a special right or advantage","questionnaire":"a list of questions to fill out","silhouette":"a dark outline or shadow shape","threshold":"the bottom of a doorway; a starting point","unanimous":"when everyone agrees","vacuum":"a machine that sucks up dirt; empty space","lieutenant":"an officer rank in the army or police","acquaintance":"a person you know a little","beneficial":"helpful; good for you","campaign":"a planned effort to win or reach a goal","colleague":"a person you work with","committee":"a group chosen to do a job","curiosity":"wanting to learn or know things","disastrous":"very bad; causing great harm","eligible":"allowed or qualified to do something","fascinate":"to grab someone's interest strongly","foreign":"from another country","hygiene":"keeping clean to stay healthy","mortgage":"a loan used to buy a house","parallel":"lines that run side by side and never meet","pursue":"to chase or follow","rehearse":"to practice before a show","sincerely":"honestly and truly","abundance":"a large amount; plenty","achievement":"something you worked hard to do","apparent":"easy to see or understand","conscious":"awake and aware","criticism":"pointing out what is wrong","deceive":"to trick someone","dilemma":"a hard choice between two options","exhilarate":"to make someone feel excited and lively","fluorescent":"very bright and glowing","grievance":"a complaint about unfair treatment","harass":"to keep bothering someone","inoculate":"to give a shot that protects from disease","jewelry":"rings, necklaces, and bracelets","leisure":"free time to relax","miniature":"a tiny version of something","occurred":"happened","amateur":"someone who does something for fun, not pay","apparatus":"equipment for a special job","belligerent":"wanting to fight or argue","cemetery":"a place where people are buried","commitment":"a promise to do something","discipline":"training to follow rules or control yourself","hypocrisy":"saying one thing but doing another","irresistible":"too tempting to say no to","maneuver":"a skillful move","memento":"a keepsake that helps you remember","millionaire":"a very rich person","nuisance":"someone or something annoying","pastime":"a hobby or fun activity","possession":"something you own","prejudice":"an unfair opinion formed without knowing someone","sergeant":"a rank of officer in the army or police","catastrophe":"a terrible disaster","dichotomy":"a split into two opposite parts","hierarchy":"a ranking from lowest to highest","indispensable":"absolutely needed","jeopardy":"danger or risk","kindergarten":"the school year before first grade","malfeasance":"doing wrong, especially by an official","playwright":"a person who writes plays","precede":"to come before","reminiscence":"a fond memory of the past","renaissance":"a rebirth, or the era of art in old Europe","supersede":"to replace something older","zucchini":"a long green summer squash","ecstasy":"a feeling of overwhelming joy","tyranny":"cruel and unfair rule","vengeance":"getting back at someone; revenge","bureaucracy":"a system with lots of rules and paperwork","camouflage":"colors that help something blend in","connoisseur":"an expert who knows fine things","entrepreneur":"a person who starts a business","pneumonia":"a lung sickness that makes breathing hard","idiosyncrasy":"an odd personal habit","liaison":"a person who links two groups","millennium":"a period of one thousand years","onomatopoeia":"a word that sounds like its noise, like buzz","pharaoh":"a king of ancient Egypt","rendezvous":"a planned meeting place or time","surveillance":"close watching of someone or something","chrysanthemum":"a flower with many thin petals","conscientious":"careful to do things right","acquiesce":"to agree without arguing","mnemonic":"a trick to help you remember","annihilate":"to destroy completely","asthma":"a condition that makes breathing hard","chauffeur":"a person paid to drive a car","fuchsia":"a bright purplish-pink color","gauge":"a tool that measures something","handkerchief":"a small cloth for wiping your nose","labyrinth":"a maze of winding paths","minuscule":"extremely tiny","misspell":"to write a word with the wrong letters","paraphernalia":"lots of gear for an activity","pharmaceutical":"having to do with medicines","pseudonym":"a made-up name an author uses","sacrilegious":"disrespectful to something holy","vacillate":"to keep changing your mind","dachshund":"a long dog with short legs; a wiener dog","pterodactyl":"a flying reptile from dinosaur times","bourgeoisie":"the middle class of society","chiaroscuro":"light and dark shading in art","daguerreotype":"a very early kind of photograph","eleemosynary":"having to do with charity","hemorrhage":"heavy bleeding","logorrhea":"talking way too much","mellifluous":"sweet and smooth sounding","obsequious":"too eager to please or obey","pusillanimous":"cowardly; lacking courage","sesquipedalian":"using really long words","syzygy":"when three space objects line up","triskaidekaphobia":"fear of the number thirteen","ubiquitous":"found everywhere","vichyssoise":"a cold potato and leek soup","prestidigitation":"magic tricks done with quick hands","sesquicentennial":"a 150th anniversary","mud":"wet, sticky dirt","wet":"covered in water","hot":"very warm","rock":"a hard piece of stone","wind":"moving air","heat":"warmth","soil":"dirt that plants grow in","seed":"a small thing that grows into a plant","leaf":"a flat green part of a plant","moon":"the round object that orbits Earth and glows at night","stem":"the part of a plant that holds it up","earth":"our planet, or the ground","magnet":"metal that pulls iron toward it","energy":"the power to move or do work","planet":"a big world that circles a star","insect":"a small animal with six legs","liquid":"something that flows, like water","gravity":"the force that pulls things down","oxygen":"the gas in air we need to breathe","orbit":"the path one object takes around another","fossil":"remains of ancient life turned to stone","mineral":"a natural solid found in rocks","habitat":"the natural home of an animal","electric":"powered by the energy that runs lights and outlets","volcano":"a mountain that can erupt lava","skeleton":"all the bones in a body","experiment":"a test to find something out","molecule":"a tiny group of atoms joined together","organism":"any living thing","nucleus":"the center of a cell or atom","hypothesis":"a smart guess you can test","atmosphere":"the layer of air around Earth","vertebrate":"an animal with a backbone","evaporation":"when liquid turns into gas","photosynthesis":"how plants make food from sunlight","chlorophyll":"the green stuff in leaves","ecosystem":"living things and their surroundings working together","magnitude":"the size or strength of something","mitochondria":"the parts of a cell that make energy","chromosome":"a strand carrying genes inside a cell","centrifugal":"pushing outward when spinning","precipitation":"rain, snow, sleet, or hail","thermodynamics":"the science of heat and energy","electromagnetic":"the kind of force behind light waves and radios","hydrochloric":"a kind of strong acid, found in your stomach","isotope":"a version of an atom with different neutrons","equilibrium":"a state of balance","phosphorescence":"a glow that lasts after the light is gone","eukaryote":"a living thing with cells that have a nucleus","bioluminescence":"light made by living things, like fireflies","paleontologist":"a scientist who studies fossils","hypothalamus":"a brain part that controls hunger and temperature","stoichiometry":"math for measuring chemicals in reactions","ichthyology":"the study of fish","endoplasmic":"inside a cell, like a network of tubes","polymerization":"joining small molecules into long chains","electroencephalogram":"a test that records brain waves","otorhinolaryngology":"medicine for the ear, nose, and throat","deoxyribonucleic":"the D in DNA","six":"the number after five","ten":"the number after nine","zero":"the number for nothing","dot":"a small round spot","plus":"add; the sign that means add","half":"one of two equal parts","more":"a bigger amount","less":"a smaller amount","three":"the number after two","seven":"the number after six","minus":"take away; the sign that means subtract","equal":"the same amount","number":"a symbol used for counting","circle":"a perfectly round shape","square":"a shape with four equal sides","twelve":"the number after eleven","divide":"to split into equal groups","fraction":"a part of a whole, like one half","eleven":"the number after ten","triangle":"a shape with three sides","multiply":"to add the same number many times","decimal":"a number with a point, like 2.5","hundred":"ten times ten","measure":"to find the size or amount","rectangle":"a shape with four square corners","perimeter":"the distance around a shape","thousand":"ten hundreds","numerator":"the top number of a fraction","quotient":"the answer to a division problem","denominator":"the bottom number of a fraction","percentage":"a part out of one hundred","diameter":"a line across a circle through the center","symmetry":"matching halves on both sides","parallelogram":"a four-sided shape whose opposite sides never meet","perpendicular":"lines that meet at a square corner","circumference":"the distance around a circle","geometry":"math about shapes and lines","quadrilateral":"any shape with four sides","coefficient":"a number multiplied by a letter, like 3 in 3x","exponent":"the small number that says how many times to multiply","polygon":"a flat shape with straight sides","hypotenuse":"the longest side of a right triangle","trapezoid":"a four-sided shape with one pair of parallel sides","isosceles":"a triangle with two equal sides","probability":"how likely something is to happen","logarithm":"the power a number must be raised to","polynomial":"a math expression with several terms","asymptote":"a line a curve gets close to but never touches","parabola":"a U-shaped curve","trigonometry":"math about triangles and angles","quadratic":"an equation with a squared term","rhombus":"a diamond shape with four equal sides","integral":"a calculus tool for finding area","icosahedron":"a solid shape with twenty faces","dodecahedron":"a solid shape with twelve faces","hyperbola":"a curve with two separate branches","logarithmic":"growing by powers instead of steady steps","parallelepiped":"a slanted box shape with six faces","pythagorean":"the triangle rule a squared plus b squared equals c squared","infinitesimal":"incredibly small","icosidodecahedron":"a solid with twenty triangles and twelve pentagons","rhombicosidodecahedron":"a solid shape with sixty-two faces","heptadecagon":"a shape with seventeen sides","bay":"a part of the sea curving into land","fort":"a strong building that protects soldiers","flag":"a cloth with colors that stands for a country","hill":"a raised piece of land, smaller than a mountain","town":"a place where people live, smaller than a city","king":"a man who rules a country and wears a crown","lake":"a body of water with land all around","river":"a long stream of flowing water","state":"one part of a country, like Texas","queen":"a woman who rules a kingdom","north":"the direction toward the top of a map","south":"the direction toward the bottom of a map","city":"a big town with many people","desert":"a dry, sandy place with little rain","valley":"low land between hills or mountains","mountain":"a very tall hill","president":"the leader of a country","continent":"one of Earth's seven huge land areas","explorer":"someone who travels to discover new places","colony":"land settled and ruled by another country","pioneer":"one of the first people to settle a place","equator":"the imaginary line around Earth's middle","election":"when people vote to choose leaders","citizen":"a member of a country","kingdom":"a land ruled by a monarch","hemisphere":"half of the Earth","latitude":"lines on a map going east and west","longitude":"lines on a map going north and south","democracy":"government where the people vote","constitution":"the written rules for a country","independence":"freedom from being controlled","archipelago":"a group of islands","peninsula":"land with water on three sides","legislature":"the group that makes laws","mediterranean":"the sea between Europe and Africa","amendment":"a change added to a law","mississippi":"a big river and state in the U.S.","massachusetts":"a New England state; Boston is its capital","parliament":"the lawmaking group in some countries","sovereignty":"a country's power to rule itself","emancipation":"being set free from slavery","connecticut":"a small New England state","philippines":"an island nation in Southeast Asia","bicameral":"having two lawmaking houses","mesopotamia":"ancient land between two rivers in the Middle East","albuquerque":"the largest city in New Mexico","totalitarian":"a government with complete control over people","kilimanjaro":"the tallest mountain in Africa","czechoslovakia":"a former country in central Europe","liechtenstein":"a tiny country between Switzerland and Austria","kyrgyzstan":"a mountain country in Central Asia","tegucigalpa":"the capital city of Honduras","ouagadougou":"the capital city of Burkina Faso","antananarivo":"the capital city of Madagascar","bat":"the wooden club used to hit a baseball","net":"a mesh used to catch or block things","hit":"to strike with force","ball":"a round object used in games","kick":"to hit with your foot","golf":"a game of hitting a small ball into holes","base":"one of the four bags runners touch on the diamond","goal":"the place you aim to score","team":"a group that plays together","score":"the points in a game","catch":"to grab something moving through the air","pitch":"to throw the ball to the batter","coach":"the person who trains a team","throw":"to send something through the air with your arm","soccer":"a game where players kick a ball into a goal","hockey":"a game played with sticks and a puck on ice","tennis":"a game hitting a ball over a net with rackets","inning":"one round of a baseball game","referee":"the official who enforces game rules","umpire":"the official who calls balls and strikes","stadium":"a huge place where games are played","dugout":"where baseball players sit during the game","basketball":"a game of shooting through a hoop","volleyball":"a game of hitting over a high net by hand","gymnastics":"a sport of flips, balance, and tumbling","champion":"the winner of a contest","tournament":"a series of games to find a winner","lacrosse":"a game using sticks with nets on the end","bleachers":"rows of seats for fans","quarterback":"the football player who throws passes","equipment":"the gear you need for a job or sport","championship":"the final contest to find the best","wrestling":"a sport of pinning an opponent to the mat","marathon":"a race of about twenty-six miles","badminton":"a racket game with a feathered shuttlecock","decathlon":"a contest with ten track and field events","javelin":"a long spear thrown for distance","pentathlon":"a contest with five events","sportsmanship":"playing fair and being a good winner or loser","intramural":"games played between teams at the same school","gymnasium":"a big indoor room for sports","rhythmic":"having a steady beat","racquetball":"a game hitting a ball against walls in a court","bobsleigh":"a racing sled that zooms down an icy track","slalom":"a zigzag race around poles or gates","conditioning":"exercise to get in shape","steeplechase":"a race with jumps over hurdles and water","toboggan":"a long flat sled","regatta":"a series of boat races","triathlon":"a race of swimming, biking, and running","taekwondo":"a Korean martial art with lots of kicks","kinesiology":"the study of how bodies move","physiotherapy":"treatment that helps injured bodies heal","equestrian":"having to do with horseback riding","orienteering":"racing through woods using a map and compass","unsportsmanlike":"not fair or polite in a game","bird":"an animal with feathers and wings","snake":"a long reptile with no legs","sheep":"a woolly farm animal","goat":"a farm animal with horns and a beard","rabbit":"a hopping animal with long ears","turtle":"a reptile with a hard shell","monkey":"a playful animal that climbs trees","tiger":"a big striped wild cat","giraffe":"the tallest animal, with a very long neck","penguin":"a black and white bird that swims but can't fly","zebra":"a horse-like animal with black and white stripes","eagle":"a large bird of prey with sharp eyes","dolphin":"a smart sea mammal that clicks and jumps","squirrel":"a bushy-tailed animal that gathers nuts","octopus":"a sea animal with eight arms","elephant":"a huge gray animal with a trunk","crocodile":"a big reptile with strong jaws","kangaroo":"an Australian animal that hops and has a pouch","butterfly":"an insect with colorful wings","cheetah":"the fastest land animal, a spotted cat","rhinoceros":"a big animal with a horn on its nose","chimpanzee":"a smart ape from Africa","porcupine":"an animal covered in sharp quills","flamingo":"a pink bird that stands on one leg","hippopotamus":"a huge African animal that loves water","chameleon":"a lizard that can change color","salamander":"a small amphibian like a lizard with wet skin","armadillo":"an animal with a hard, armor-like shell","orangutan":"a red-haired ape from Asia","tarantula":"a big hairy spider","wildebeest":"an African antelope that travels in huge herds","platypus":"a mammal with a duck bill that lays eggs","piranha":"a fish with very sharp teeth","chinchilla":"a small animal with very soft fur","ocelot":"a small spotted wild cat","narwhal":"a whale with a long tusk","axolotl":"a smiling salamander that lives in water","aardvark":"an African animal with a long snout that eats ants","triceratops":"a dinosaur with three horns","brachiosaurus":"a huge long-necked plant-eating dinosaur","stegosaurus":"a dinosaur with plates along its back","tyrannosaurus":"a giant meat-eating dinosaur with tiny arms","archaeopteryx":"an ancient half-bird, half-dinosaur creature","ichthyosaur":"an ancient sea reptile shaped like a dolphin","chihuahua":"a very tiny dog breed from Mexico","weimaraner":"a gray hunting dog breed from Germany","pachycephalosaurus":"a dinosaur with a thick, domed head","parasaurolophus":"a dinosaur with a long tube-shaped crest","micropachycephalosaurus":"a tiny dome-headed dinosaur with a very long name","egg":"a food laid by chickens","jam":"a sweet fruit spread","ham":"meat from a pig","nut":"a hard-shelled seed you can eat","corn":"yellow kernels that grow on a cob","rice":"tiny white grains you cook","soup":"a hot liquid food in a bowl","bread":"a baked food made from flour","grape":"a small round fruit that grows in bunches","toast":"bread browned with heat","lemon":"a sour yellow fruit","cheese":"a food made from milk","banana":"a long yellow fruit you peel","carrot":"an orange root vegetable","cookie":"a small sweet baked treat","sandwich":"food between two slices of bread","pancake":"a flat round breakfast food with syrup","pretzel":"a twisted, salty baked snack","popcorn":"kernels that burst when heated; a movie snack","spaghetti":"long thin noodles","chocolate":"a sweet brown treat made from cacao","broccoli":"a green vegetable that looks like tiny trees","tomatoes":"red round fruits used in salads and sauce","avocado":"a green fruit used to make guacamole","lasagna":"layers of flat noodles, cheese, and sauce","burrito":"a tortilla wrapped around fillings","pineapple":"a spiky tropical fruit","macaroni":"small curved tube pasta","raspberry":"a small red berry","cauliflower":"a white vegetable that looks like broccoli","guacamole":"a dip made from mashed avocados","mozzarella":"a soft white cheese used on pizza","cantaloupe":"a melon with orange inside","quesadilla":"a tortilla folded with melted cheese","croissant":"a flaky, buttery crescent roll","cappuccino":"coffee topped with foamy milk","enchilada":"a rolled tortilla covered in sauce","artichoke":"a green vegetable with leaves like scales","fettuccine":"long flat ribbon pasta","asparagus":"a green vegetable shaped like spears","pomegranate":"a red fruit full of juicy seeds","tortellini":"small stuffed ring-shaped pasta","prosciutto":"thin slices of Italian ham","bruschetta":"toasted bread topped with tomatoes","ratatouille":"a French dish of stewed vegetables","quinoa":"a tiny grain-like seed you cook","vinaigrette":"a salad dressing of oil and vinegar","focaccia":"a flat Italian bread with herbs","gnocchi":"small soft potato dumplings","bouillabaisse":"a French fish stew","hollandaise":"a creamy, buttery sauce for eggs","bourguignon":"a French beef stew cooked in wine","charcuterie":"a board of meats and cheeses","worcestershire":"a tangy brown sauce from England","lamb":"a baby sheep","comb":"a tool for fixing your hair","thumb":"the short, thick finger on your hand","knife":"a tool with a sharp blade for cutting","climb":"to go up using hands and feet","ghost":"a spooky spirit in stories","wrist":"the joint between your hand and arm","listen":"to pay attention to sounds","knock":"to tap on a door","knuckle":"a bump where your finger bends","wrong":"not right or correct","often":"many times","calm":"quiet and peaceful","whistle":"a high sound made by blowing","honest":"truthful","doubt":"to not be sure","autumn":"the season when leaves fall","rhyme":"words that end with the same sound","wrinkle":"a small fold or crease","guilty":"having done something wrong","salmon":"a pink fish that swims upstream","debt":"money you owe","subtle":"not obvious; hard to notice","solemn":"very serious","receipt":"a paper showing what you paid","psychology":"the study of the mind","condemn":"to say something is very wrong","gnome":"a tiny bearded garden creature in stories","pneumatic":"run by air pressure","psalm":"a sacred song or poem","gnarled":"twisted and knotty","yacht":"a fancy boat for pleasure","ptomaine":"a substance from spoiled food","vignette":"a short scene or description","phlegm":"thick mucus from a cold","diaphragm":"the muscle under your lungs that helps you breathe","bourgeois":"middle class, often fancy or showy","apropos":"fitting the moment","ptarmigan":"a bird that turns white in winter","chamois":"a mountain goat, or soft cloth for drying cars","pneumoencephalogram":"an old kind of brain X-ray","sunset":"when daylight ends in the evening","bedbug":"a tiny insect that bites at night","catnip":"a plant cats love to sniff","rainbow":"colored arcs in the sky after a storm","cupcake":"a small frosted treat baked in a paper liner","sandbox":"a play area full of tiny beach grains","football":"a game played with an oval pigskin","bedroom":"the place in a house where you sleep","sunshine":"bright light on a clear day","homework":"assignments to finish after school","snowflake":"a single frozen crystal that falls in winter","grandmother":"your mom's or dad's mom","thunderstorm":"bad weather with lightning and loud booms","skateboard":"a deck on wheels you ride","watermelon":"a big green fruit that's red and juicy inside","grasshopper":"a jumping insect","fingerprint":"the swirly pattern on your fingertip","earthquake":"when the ground shakes","wheelbarrow":"a garden cart you push on a single tire","nevertheless":"even so; anyway","breakthrough":"a big discovery","furthermore":"also; in addition","bookkeeper":"a person who tracks a company's money","roommate":"someone you live with","whatsoever":"at all","headquarters":"the main office","nonetheless":"however; still","thoroughfare":"a main road","wherewithal":"the money or means needed","heretofore":"until now","notwithstanding":"in spite of","hereinafter":"from this point on in a document","thenceforth":"from that time on","aforementioned":"mentioned earlier","henceforward":"from now on"};
+function showDef(){
+  const box=document.getElementById("def");if(!box)return;
+  const d=DEFS[S.word.toLowerCase()];
+  box.textContent=d?d.charAt(0).toUpperCase()+d.slice(1)+".":"No definition for this one. Tap Hear the word again.";
+  if(d)say(d,{rate:.9});
+}
+
+/* ---------- human at-bat ---------- */
+function choose(tier){
+  actx();
+  const t=S.st[S.bat];t.line[S.inning-1]=t.line[S.inning-1]||0;
+  S.tier=tier;S.word=pickWord(team(S.bat).grade,tier);S.phase="spell";save();render();
+  sayWord(S.word);
+  setTimeout(()=>{const a=document.getElementById("ans");if(a)a.focus()},50);
+}
+function swing(){
+  const a=document.getElementById("ans"),msg=document.getElementById("msg");
+  const guess=a.value.replace(/\s+/g,"").toLowerCase();
+  if(!guess){msg.textContent="Type or say the letters first.";return}
+  stopListening();
+  const i=S.bat,o=1-i,t=S.st[i],ix=S.inning-1,fin=isFinal(),ok=guess===S.word.toLowerCase();
+  let runs=0,raw=0,limit=false,walkoff=false;
+  if(ok){
+    t.hits++;
+    const n=HITS[S.tier].bases,nb=[0,0,0];
+    t.bases.forEach((b,k)=>{if(!b)return;const p=k+1+n;if(p>=4)raw++;else nb[p-1]=1});
+    if(n>=4)raw++;else nb[n-1]=1;
+    const room=()=>capOf(i)-t.line[ix];
+    runs=fin?raw:Math.min(raw,Math.max(0,room()));
+    t.bases=nb;t.line[ix]+=runs;
+    if(!fin&&room()<=0){limit=true;t.done=true}
+    if(fin&&i===1&&S.st[0].done&&total(1)>total(0)){walkoff=true;t.done=true}
+  }else{t.outs++;if(t.outs>=3)t.done=true}
+  S.last={ok,guess,word:S.word,tier:S.tier,runs,raw,team:i,sideOut:!ok&&t.outs>=3,limit,walkoff};
+  S.phase="result";save();render();
+  if(ok){crack();if(runs||walkoff)bigCheer()}else{umpire();groan()}
+}
+
+/* ---------- render ---------- */
+function render(){
+  newBtn.hidden=!S;
+  if(!S)return renderSetup();
+  if(S.over)return renderEnd();
+  renderPlay();
+}
+function chipRow(name,items,cur){return `<div class="chips">${items.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${String(cur)===String(v)?"checked":""}><span>${l}</span></label>`).join("")}</div>`}
+function renderSetup(){
+  const one=cfg.players===1;
+  const teamCard=(t,i)=>`<div class="teamcard" style="--tc:${hexOf(t.color)}">
+    <h3>${one?"Your team":i===0?"Team 1 (bats first)":"Team 2 (bats last)"}</h3>
+    <fieldset><label class="lbl" for="tn${i}">Team name</label><input type="text" id="tn${i}" data-t="${i}" data-f="name" value="${esc(t.name)}" maxlength="18"></fieldset>
+    <fieldset><legend>Team color</legend><div class="chips swatches">${COLORS.map(([n,h])=>`<label title="${n}"><input type="radio" name="col${i}" data-t="${i}" data-f="color" value="${n}" ${t.color===n?"checked":""} aria-label="${n}"><span style="background:${h}"></span></label>`).join("")}</div></fieldset>
+    <fieldset style="margin:0"><legend>Grade</legend><div class="chips">${GRADES.map((g,gi)=>`<label><input type="radio" name="gr${i}" data-t="${i}" data-f="grade" value="${gi}" ${t.grade===gi?"checked":""}><span>${g}</span></label>`).join("")}</div></fieldset>
+  </div>`;
+  game.innerHTML=`<div class="panel">
+    <h2>Set up the game</h2>
+    <fieldset><legend>Players</legend>${chipRow("pl",[[1,"1 player vs. computer"],[2,"2 players"]],cfg.players)}</fieldset>
+    <div class="teams">${cfg.teams.slice(0,cfg.players).map(teamCard).join("")}</div>
+    ${one?`<fieldset><legend>Computer difficulty</legend>${chipRow("lvl",Object.entries(LEVELS).map(([k,v])=>[k,v.name]),cfg.level)}
+      <p class="note">The computer gets a random team name and color each game, and bats first every inning.</p></fieldset>`:""}
+    <fieldset><label class="lbl" for="theme">Word theme</label>
+      <select id="theme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}" ${cfg.theme===k?"selected":""}>${v.name}</option>`).join("")}</select></fieldset>
+    <fieldset><legend>Innings</legend>${chipRow("inn",[1,2,3,4,5,6,7,8,9].map(n=>[n,n]),cfg.innings)}</fieldset>
+    ${one?"":`<fieldset><legend>How do you want to bat?</legend>${chipRow("ord",[["turns","Take turns"],["halves","One team at a time"]],cfg.order)}
+      <p class="note">${cfg.order==="turns"?"Teams switch after every batter. Once a team has 3 outs, the other team keeps batting until they have 3 outs too.":"Team 1 bats until 3 outs, then Team 2 bats until 3 outs."}</p></fieldset>`}
+    <p class="note rules">Each team can score up to 5 runs an inning. A team that starts the inning behind gets extra runs added to its limit, enough to catch up (down by 1 means a limit of 6). The last inning has no limit and is played like real baseball: the team batting last only needs to take the lead to win.</p>
+    <button class="primary" id="go">Play ball!</button>
+  </div>`;
+  game.querySelectorAll("input").forEach(el=>{
+    const f=el.dataset.f,t=+el.dataset.t;
+    el.addEventListener(el.type==="text"?"input":"change",()=>{
+      if(f==="name"){cfg.teams[t].name=el.value;save();return}
+      if(f==="color")cfg.teams[t].color=el.value;
+      else if(f==="grade")cfg.teams[t].grade=+el.value;
+      else if(el.name==="pl")cfg.players=+el.value;
+      else if(el.name==="inn")cfg.innings=+el.value;
+      else if(el.name==="ord")cfg.order=el.value;
+      else if(el.name==="lvl")cfg.level=el.value;
+      save();renderSetup();
+      const again=document.querySelector(`input[name="${el.name}"][value="${el.value}"]`);if(again)again.focus();
+    });
+  });
+  document.getElementById("theme").onchange=e=>{cfg.theme=e.target.value;save()};
+  document.getElementById("go").onclick=()=>{cfg.teams.forEach((t,i)=>{if(!t.name.trim())t.name=i?"Rockets":"Sluggers"});actx();startGame()};
+}
+function boardHTML(){
+  const cols=Math.max(S.cfg.innings,S.inning),ids=[...Array(cols).keys()];
+  const extra=S.inning>S.cfg.innings,fin=isFinal();
+  const label=(orderNow()==="halves"?`${S.bat===0?"Top":"Bottom"} of inning ${S.inning}`:`Inning ${S.inning}`)+(extra?" (extra)":fin&&S.cfg.innings>1?" (last)":"");
+  return `<div class="board"><div class="scroll"><table>
+    <thead><tr><th></th>${ids.map(i=>`<th class="${i+1===S.inning?"now":""}">${i+1}</th>`).join("")}<th>R</th><th>H</th></tr></thead>
+    <tbody>${S.st.map((s,ti)=>`<tr class="${ti===S.bat&&!S.over?"up":""}"><td class="tn"><span class="dot" style="background:${hexOf(team(ti).color)}"></span>${esc(team(ti).name)}${isCpu(ti)?" 🤖":""}</td>${ids.map(i=>`<td>${s.line[i]??""}</td>`).join("")}<td class="tot">${total(ti)}</td><td class="hc">${s.hits}</td></tr>`).join("")}</tbody>
+  </table></div>
+  ${S.over?"":`<div class="status"><span>${label}</span>${S.st.map((s,ti)=>`<span class="outs">${esc(team(ti).name)} outs${[0,1,2].map(k=>`<i class="${k<s.outs?"on":""}"></i>`).join("")}</span>`).join("")}</div>`}
+  <div class="status sm"><span>Words: ${esc(THEMES[S.cfg.theme].name)}</span>${S.cfg.vsCpu?`<span>Computer: ${LEVELS[S.cfg.level].name}</span>`:""}</div></div>`;
+}
+function diamond(ti){
+  const b=S.st[ti].bases,c=hexOf(team(ti).color),fill=on=>on?`style="fill:${c};stroke:#fff"`:"";
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Runners on ${b.map((x,i)=>x?["first","second","third"][i]:"").filter(Boolean).join(", ")||"no bases"}">
+    <rect width="200" height="200" rx="16" fill="#2F6B3A"/>
+    <polygon points="100,30 170,100 100,170 30,100" fill="#C99A6B"/>
+    <polygon points="100,52 148,100 100,148 52,100" fill="#2F6B3A"/>
+    <circle cx="100" cy="100" r="9" fill="#C99A6B"/>
+    <rect class="base" ${fill(b[1])} x="89" y="19" width="22" height="22" transform="rotate(45 100 30)"/>
+    <rect class="base" ${fill(b[0])} x="159" y="89" width="22" height="22" transform="rotate(45 170 100)"/>
+    <rect class="base" ${fill(b[2])} x="19" y="89" width="22" height="22" transform="rotate(45 30 100)"/>
+    <polygon class="base" points="90,162 110,162 110,172 100,180 90,172"/></svg>`;
+}
+function situation(ti){
+  const fin=isFinal();
+  if(isFinal()&&ti===1&&S.st[0].done){const d=total(0)-total(1);return d>0?`Down by ${d}`:"Tied: one run wins it"}
+  return fin?`${GRADES[team(ti).grade]} grade`:`Run limit: ${capOf(ti)}`;
+}
+function renderPlay(){
+  const ti=S.phase==="result"?S.last.team:S.bat,t=team(ti),c=hexOf(t.color);
+  let body="";
+  if(S.phase==="cpu"){
+    body=`<div class="upnext"><span class="dot" style="background:${inkOn(c)}"></span>${esc(t.name)} are batting<small>${LEVELS[S.cfg.level].name}</small></div>
+      <p class="cpuwait">Swinging away<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>`;
+    if(!cpuTimer)cpuTimer=setTimeout(()=>{cpuTimer=null;if(S&&S.phase==="cpu")cpuHalf()},1600);
+  }else if(S.phase==="cpuResult"){
+    const L=S.cpuLast;
+    body=`<div class="upnext"><span class="dot" style="background:${inkOn(c)}"></span>${esc(t.name)} are done batting</div>
+      <div class="result"><p class="call pop" style="color:var(--ink)">${L.runs} ${L.runs===1?"run":"runs"}</p>
+      <p>on ${L.hits} ${L.hits===1?"hit":"hits"} this inning.</p>
+      <div><button class="primary" id="nextBtn">${nextLabel()}</button></div></div>`;
+  }else if(S.phase==="pick"){
+    body=`<div class="upnext"><span class="dot" style="background:${inkOn(c)}"></span>${esc(t.name)} up to bat<small>${situation(ti)}</small></div>
+      <p style="margin:0 0 10px;font-weight:700">Swing for…</p>
+      <div class="hits">${HITS.map((h,i)=>`<button class="hit" data-tier="${i}"><span class="pips">${"◆".repeat(h.bases)}</span><b>${h.name}</b><span>${h.tag}</span></button>`).join("")}</div>`;
+  }else if(S.phase==="spell"){
+    body=`<div class="upnext"><span class="dot" style="background:${inkOn(c)}"></span>${esc(t.name)}: going for a ${HITS[S.tier].name.toLowerCase()}</div>
+      <div class="spell"><div class="hear"><button id="hearBtn">🔊 Hear the word</button><button id="defBtn">📖 What does it mean?</button><span class="count">${S.word.length} letters</span></div>
+      <p class="def" id="def" aria-live="polite"></p>
+      <label class="lbl" for="ans">Spell it</label>
+      <input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text">
+      <div class="row">${SR?`<button id="micBtn" class="mic">🎤 Say the letters</button>`:""}<button class="primary" id="swingBtn">Swing!</button></div>
+      <p class="msg" id="msg" aria-live="polite">${SR?"":"Voice letters work in Chrome, Edge, or Safari."}</p></div>`;
+  }else{
+    const L=S.last,btn=`<div><button class="primary" id="nextBtn">${nextLabel()}</button></div>`;
+    body=L.ok?`<div class="result"><p class="call good pop">${L.walkoff?"Walk-off!":HITS[L.tier].name+"!"}</p>
+        <p class="word">${esc(L.word)}</p>
+        ${L.runs?`<div class="scorebox pop">${L.runs===1?"A run scores!":L.runs+" runs score!"}</div>`:`<p>Safe on base!</p>`}
+        ${L.raw>L.runs?`<p>Only ${L.runs} counted because of the ${capOf(L.team)}-run limit.</p>`:""}
+        ${L.limit?`<p><b>That’s the run limit for ${esc(t.name)} this inning.</b></p>`:""}
+        ${btn}</div>`
+      :`<div class="result"><p class="call bad shake">You’re out!</p>
+        <p>You spelled <span class="word"><s>${esc(L.guess)}</s></span></p>
+        <p>The word is <span class="word">${esc(L.word)}</span></p>
+        ${L.sideOut?`<p><b>That’s 3 outs for ${esc(t.name)}.</b></p>`:""}
+        ${btn}</div>`;
+  }
+  game.innerHTML=boardHTML()+`<div class="panel" style="--tc:${c};--tcink:${inkOn(c)}"><div class="field"><div class="diamond">${diamond(ti)}</div><div>${body}</div></div></div>`;
+  game.querySelectorAll(".hit").forEach(b=>b.onclick=()=>choose(+b.dataset.tier));
+  const h=document.getElementById("hearBtn");if(h)h.onclick=()=>sayWord(S.word);
+  const db=document.getElementById("defBtn");if(db)db.onclick=showDef;
+  const m=document.getElementById("micBtn");if(m)m.onclick=toggleListen;
+  const s=document.getElementById("swingBtn");if(s)s.onclick=swing;
+  const a=document.getElementById("ans");if(a)a.onkeydown=e=>{if(e.key==="Enter")swing()};
+  const n=document.getElementById("nextBtn");if(n){n.onclick=next;n.focus({preventScroll:true})}
+}
+function renderEnd(){
+  const a=total(0),b=total(1),w=a>b?0:1,cpuWon=S.cfg.vsCpu&&w===0;
+  const headline=S.cfg.vsCpu?(cpuWon?`${team(0).name} win this time`:"You win!"):`${team(w).name} win!`;
+  const how=S.last&&S.last.walkoff&&w===1?"Walk-off win in the last inning! ":"";
+  game.innerHTML=boardHTML()+`<div class="panel end"><p class="call pop">${esc(headline)}</p>
+    <p>${how}Final: ${esc(team(0).name)} ${a}, ${esc(team(1).name)} ${b}.</p>
+    <div class="row"><button class="primary" id="again">Play again</button><button id="setup">Change teams</button></div></div>`;
+  if(cpuWon)groan(.1);else bigCheer();
+  document.getElementById("again").onclick=()=>startGame();
+  document.getElementById("setup").onclick=()=>{S=null;save();render()};
+}
+render();
+</script>
+</body>
+</html>
