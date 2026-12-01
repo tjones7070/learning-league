@@ -25,7 +25,8 @@
 .pick:hover{transform:translateY(-2px)}
 .pick:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .movie{max-width:900px}
-.movie video{width:100%;border-radius:14px;background:#000;display:block;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.frame{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 [hidden]{display:none!important}
 .soon-box{border:2px dashed var(--line);border-radius:14px;padding:28px 22px;text-align:center;color:var(--muted)}
 .soon-box .em{font-size:40px;display:block;margin-bottom:6px}
@@ -54,24 +55,11 @@
 <main class="wrap">
   <h2 class="sec" id="movie">The movie</h2>
   <div class="movie">
-    <video id="film" controls playsinline preload="metadata" poster="cover.jpg">
-      <source src="sir-malcome.mp4" type="video/mp4">
-    </video>
-    <div class="soon-box" id="soon" hidden>
-      <span class="em" aria-hidden="true">🎬</span>
-      <strong>The movie is on its way.</strong><br>Check back soon to watch Sir Malcome on the big screen.
+    <div class="frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/NIQOG4yrdyM?rel=0" title="The Adventures of Sir Malcome, the movie" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
   </div>
 </main>
 <footer class="site-foot"><div class="wrap">Learning League: games for learning, one subject at a time.</div></footer>
-<script>
-(function(){
-  var v=document.getElementById('film'),s=v.querySelector('source'),soon=document.getElementById('soon');
-  function missing(){v.hidden=true;soon.hidden=false;}
-  s.addEventListener('error',missing);
-  v.addEventListener('error',missing);
-  if(v.networkState===3)missing();
-})();
-</script>
 </body>
 </html>
