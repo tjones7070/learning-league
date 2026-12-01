@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Adventures of Sir Malcome | Hall of Fame</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗡️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+.feature{background:radial-gradient(circle at 75% 15%,rgba(242,194,48,.22),transparent 55%),var(--board);color:#F4F1E4}
+.feature .wrap{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:36px;align-items:center;padding-top:40px;padding-bottom:44px}
+.feature .crumb a{color:#F2C230}
+.feature .cover{border-radius:6px 12px 12px 6px;overflow:hidden;box-shadow:-6px 0 0 #8A5A12 inset,0 14px 34px rgba(0,0,0,.45);line-height:0}
+.feature .cover img{width:100%;height:auto;display:block}
+.feature h1{font-family:"Graduate","Rockwell",Georgia,serif;font-weight:400;font-size:clamp(32px,5.5vw,54px);line-height:1.05;margin:0 0 8px;color:#F2C230}
+.feature .by{font-size:20px;font-weight:800;margin:0 0 6px}
+.feature .blurb{font-size:18px;margin:0 0 24px;color:#D8E2D9;max-width:30em}
+.picks{display:flex;flex-wrap:wrap;gap:14px}
+.pick{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:19px;padding:14px 24px;border-radius:999px;border:2px solid #F2C230}
+.pick.primary{background:#F2C230;color:#16211A}
+.pick.ghost{color:#F2C230}
+.pick:hover{transform:translateY(-2px)}
+.pick:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.movie{max-width:900px}
+.movie video{width:100%;border-radius:14px;background:#000;display:block;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+[hidden]{display:none!important}
+.soon-box{border:2px dashed var(--line);border-radius:14px;padding:28px 22px;text-align:center;color:var(--muted)}
+.soon-box .em{font-size:40px;display:block;margin-bottom:6px}
+@media (max-width:640px){.feature .wrap{grid-template-columns:1fr;gap:22px}.feature .cover{max-width:220px}}
+@media (prefers-reduced-motion:reduce){.pick:hover{transform:none}}
+</style>
+</head>
+<body class="subj" style="--cl:#8A5A12;--cd:#F2C230">
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="../../index.html"><span>🏆</span>Learning League</a>
+  <nav class="nav" aria-label="Sections"><a href="../../english/index.html">English</a><a href="../../science/index.html">Science</a><a href="../../math/index.html">Math</a><a href="../../social-studies/index.html">Social Studies</a><a href="../../computer-science/index.html">Computer Science</a><a href="../index.html" aria-current="page">Hall of Fame</a></nav>
+</div></header>
+<section class="feature"><div class="wrap">
+  <a class="cover" href="ebook.html"><img src="cover.jpg" alt="Cover of The Adventures of Sir Malcome" width="744" height="1149"></a>
+  <div>
+    <p class="crumb"><a href="../index.html">Hall of Fame</a></p>
+    <h1>The Adventures of Sir Malcome</h1>
+    <p class="by">Written by Callie</p>
+    <p class="blurb">A brave knight, a band of criminals, a magical wishing potion, and Goralic the two-headed dragon. A tale from the misty land of Ireland.</p>
+    <div class="picks">
+      <a class="pick primary" href="ebook.html"><span aria-hidden="true">📖</span>Read the e-book</a>
+      <a class="pick ghost" href="#movie"><span aria-hidden="true">🎬</span>Watch the movie</a>
+    </div>
+  </div>
+</div></section>
+<main class="wrap">
+  <h2 class="sec" id="movie">The movie</h2>
+  <div class="movie">
+    <video id="film" controls playsinline preload="metadata" poster="cover.jpg">
+      <source src="sir-malcome.mp4" type="video/mp4">
+    </video>
+    <div class="soon-box" id="soon" hidden>
+      <span class="em" aria-hidden="true">🎬</span>
+      <strong>The movie is on its way.</strong><br>Check back soon to watch Sir Malcome on the big screen.
+    </div>
+  </div>
+</main>
+<footer class="site-foot"><div class="wrap">Learning League: games for learning, one subject at a time.</div></footer>
+<script>
+(function(){
+  var v=document.getElementById('film'),s=v.querySelector('source'),soon=document.getElementById('soon');
+  function missing(){v.hidden=true;soon.hidden=false;}
+  s.addEventListener('error',missing);
+  v.addEventListener('error',missing);
+  if(v.networkState===3)missing();
+})();
+</script>
+</body>
+</html>
