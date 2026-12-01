@@ -54,13 +54,22 @@ body.drip-home{background:#151515;color:#F7F4EE}
 .patch .chip{margin-top:auto;align-self:flex-start;font-weight:800;font-size:15px;background:#151515;color:#F7F4EE;padding:4px 12px;border-radius:999px}
 .drip-home .site-foot{border-top-color:#2E2E2E}
 .drip-home .site-foot .wrap{color:#9F9A90}
+.hof{padding-top:40px;padding-bottom:10px}
+.hofcard{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;text-decoration:none;color:#F7F4EE;background:radial-gradient(circle at 85% 20%,rgba(244,255,74,.18),transparent 55%),#1F1F1F;border:3px solid #F2C230;border-radius:26px;padding:24px}
+.hofcard img{width:110px;height:auto;border-radius:4px 8px 8px 4px;box-shadow:0 8px 0 rgba(0,0,0,.45);transform:rotate(-3deg)}
+.hofcard .grow{flex:1 1 260px;display:flex;flex-direction:column;gap:4px}
+.hofcard .label{font-family:"Permanent Marker","Comic Sans MS",cursive;font-size:18px;color:#F4FF4A}
+.hofcard h2{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;font-size:clamp(30px,4.5vw,46px);margin:0;line-height:1;color:#F2C230}
+.hofcard .hofp{color:#E2DED6;font-size:18px}
+.hofcard:hover .btn{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #FF8AC8}
+.hofcard:focus-visible{outline:3px solid #F4FF4A;outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.dripband g{animation:none}.patch,.btn{transition:none}}
 </style>
 </head>
 <body class="drip-home">
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><span>🏆</span>Learning League</a>
-  <nav class="nav" aria-label="Subjects"><a href="english/index.html">English</a><a href="science/index.html">Science</a><a href="math/index.html">Math</a><a href="social-studies/index.html">Social Studies</a><a href="computer-science/index.html">Computer Science</a></nav>
+  <nav class="nav" aria-label="Sections"><a href="english/index.html">English</a><a href="science/index.html">Science</a><a href="math/index.html">Math</a><a href="social-studies/index.html">Social Studies</a><a href="computer-science/index.html">Computer Science</a><a href="hall-of-fame/index.html">Hall of Fame</a></nav>
 </div></header>
 <svg class="dripband" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true">
   <defs><linearGradient id="cc" x1="0" x2="1"><stop offset="0" stop-color="#FF8AC8"/><stop offset=".5" stop-color="#C9A8FF"/><stop offset="1" stop-color="#6EC8FF"/></linearGradient></defs>
@@ -127,6 +136,18 @@ body.drip-home{background:#151515;color:#F7F4EE}
       <span class="chip">Dropping soon</span>
     </a>
     </div>
+  </section>
+  <div class="checker" aria-hidden="true"></div>
+  <section class="hof wrap" aria-labelledby="hof">
+    <a class="hofcard" href="hall-of-fame/index.html">
+      <img src="hall-of-fame/sir-malcome/cover.jpg" alt="" width="744" height="1149">
+      <span class="grow">
+        <span class="label">New in the Hall of Fame</span>
+        <h2 id="hof">The Hall of Fame</h2>
+        <span class="hofp">Stories, poems, movies, and more, made by our all-stars. First inductee: <em>The Adventures of Sir Malcome</em>.</span>
+      </span>
+      <span class="btn">Step inside</span>
+    </a>
   </section>
 </main>
 <footer class="site-foot"><div class="wrap">Learning League: games for learning, one subject at a time.</div></footer>
