@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F8; --surface:#FFFFFF; --ink:#14203A; --muted:#4F5C75; --line:#CBD5E6;
+  --brand:#2453A3; --brand-soft:#DCE6F7; --gold:#F2C230; --board:#14254A;
+  --clay:#C4532F; --clay-dark:#A8431F; --ok:#24733A; --ok-soft:#DCF0DF; --bad:#B3202C; --bad-soft:#F8DADC;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1424; --surface:#172036; --ink:#E7ECF7; --muted:#A6B2CA; --line:#2C3A58;
+    --brand:#86AEF2; --brand-soft:#1F2E50; --board:#0A1122;
+    --ok:#6FD08A; --ok-soft:#173A24; --bad:#FF7A84; --bad-soft:#4A1C22; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1424; --surface:#172036; --ink:#E7ECF7; --muted:#A6B2CA; --line:#2C3A58;
+  --brand:#86AEF2; --brand-soft:#1F2E50; --board:#0A1122;
+  --ok:#6FD08A; --ok-soft:#173A24; --bad:#FF7A84; --bad-soft:#4A1C22; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.backlink{display:inline-block;color:var(--brand);font-weight:700;text-decoration:none;margin-bottom:8px}
+.backlink::before{content:"← "}
+.backlink:hover{text-decoration:underline}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:"Graduate","Rockwell",Georgia,serif;font-weight:400;color:var(--brand);font-size:clamp(34px,6vw,54px);line-height:1;margin:4px 0}
+.sub{color:var(--muted);margin:6px 0 18px}
+button{font:inherit;cursor:pointer}
+.small{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700}
+.small:hover{border-color:var(--brand)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:20px}
+[hidden]{display:none!important}
+
+/* setup */
+.setup h2{font-family:"Graduate",Georgia,serif;font-weight:400;color:var(--brand);margin:0 0 12px;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px 26px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:800;margin-bottom:6px;padding:0}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:8px 14px;border:2px solid var(--line);border-radius:999px;font-weight:700;font-size:16px;background:var(--surface);user-select:none}
+.chips input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+:root[data-theme="dark"] .chips input:checked+span{color:#0E1424}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips input:checked+span{color:#0E1424}}
+.chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.names{display:flex;gap:10px;flex-wrap:wrap}
+.names input{font:inherit;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:170px}
+.names input:focus{outline:none;border-color:var(--brand)}
+.example{margin-top:18px;padding:12px 16px;border-radius:12px;background:var(--brand-soft);font-weight:700}
+.example b{font-size:20px}
+.go{background:var(--gold);color:#16211A;border:0;border-radius:999px;padding:14px 34px;font-size:22px;font-weight:800;margin-top:18px;box-shadow:0 4px 0 #B88F12}
+.go:hover{filter:brightness(1.05)}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #B88F12}
+
+/* scoreboard */
+.board{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--board);color:#fff;border-radius:14px;padding:10px 16px;margin-bottom:10px;flex-wrap:wrap}
+.clock{font-family:"Graduate",Georgia,serif;font-size:38px;color:var(--gold);line-height:1;min-width:110px}
+.clock.low{color:#FF6B6B;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.board .info{font-size:15px;opacity:.9}
+.board .btns{display:flex;gap:8px}
+.board .small{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* track */
+.track{position:relative;background:var(--clay);border-radius:14px;padding:8px 0;overflow:hidden;border:3px solid var(--clay-dark)}
+.lane{display:flex;align-items:center;height:52px;border-bottom:2px solid rgba(255,255,255,.75)}
+.lane:last-child{border-bottom:0}
+.lab{flex:0 0 150px;display:flex;align-items:center;gap:6px;padding:0 8px;color:#fff;font-weight:800;font-size:14px;line-height:1.1;min-width:0}
+.ln{flex:0 0 24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:14px;color:#fff;border:2px solid rgba(255,255,255,.8)}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pl{flex:0 0 auto;background:rgba(0,0,0,.28);border-radius:6px;padding:1px 5px;font-size:12px}
+.lt{position:relative;flex:1;height:100%;border-left:4px solid #fff;margin-right:34px}
+.finish{position:absolute;top:0;bottom:0;right:0;width:30px;background:
+ conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/15px 15px;opacity:.95}
+.marks{position:absolute;left:154px;right:34px;top:0;bottom:0;pointer-events:none}
+.marks i{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.35)}
+.marks b{position:absolute;bottom:2px;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.8);font-weight:700}
+.runner{position:absolute;left:0;top:50%;margin-top:-22px;height:44px;width:44px;will-change:transform}
+.fig{display:block;font-size:34px;line-height:44px;text-align:center;transform:scaleX(-1)}
+.runner.run .fig{animation:bob var(--dur,.4s) infinite ease-in-out}
+@keyframes bob{50%{transform:scaleX(-1) translateY(-5px)}}
+.runner.me::after{content:"";position:absolute;inset:4px;border-radius:50%;box-shadow:0 0 0 3px var(--ring,#fff);opacity:.7;z-index:-1;background:rgba(255,255,255,.18)}
+.bub{position:absolute;top:-6px;right:-10px;font-size:13px;font-weight:800;background:#fff;color:var(--bad);border-radius:8px;padding:0 5px;opacity:0;transition:opacity .15s}
+.runner.stop .bub{opacity:1}
+.done .fig{transform:scaleX(-1)}
+
+/* player panels */
+.panels{display:grid;gap:14px;margin-top:14px}
+.panels.two{grid-template-columns:1fr 1fr}
+.pp{background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;align-items:center}
+.pphead{display:flex;align-items:center;gap:10px;width:100%;font-weight:800}
+.bib{color:#fff;border-radius:8px;padding:2px 9px;font-size:14px}
+.pphead .stat{margin-left:auto;color:var(--muted);font-size:15px;font-weight:700;text-align:right}
+.prob{font-family:"Graduate",Georgia,serif;font-size:clamp(34px,6vw,50px);line-height:1.1;margin:12px 0 4px;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:right}
+.stack{display:inline-grid;grid-auto-rows:auto;justify-items:end}
+.stack .row{display:flex;gap:14px;justify-content:space-between;width:100%}
+.stack .op{color:var(--brand)}
+.stack .bar{border-top:4px solid var(--ink);width:100%;margin-top:4px}
+.blank{display:inline-block;min-width:1.4em;border:3px dashed var(--brand);border-radius:8px;padding:0 6px;color:var(--brand);text-align:center}
+.ansbox{font-family:"Graduate",Georgia,serif;font-size:36px;min-width:150px;min-height:56px;border:3px solid var(--brand);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0 12px;background:var(--bg)}
+.ansbox.empty::after{content:"?";color:var(--muted);opacity:.5}
+.fb{min-height:28px;font-weight:800;margin:6px 0;text-align:center}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.pp.flash-ok{border-color:var(--ok);background:var(--ok-soft)}
+.pp.flash-bad{border-color:var(--bad);background:var(--bad-soft)}
+.speed{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--muted);margin-bottom:10px}
+.bars{display:flex;gap:3px;align-items:flex-end}
+.bars i{width:12px;border-radius:3px;background:var(--line)}
+.bars i.on{background:linear-gradient(var(--gold),#E07A1B)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.pad button{height:56px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;font-weight:800;touch-action:manipulation}
+.pad button:active{transform:translateY(2px)}
+.pad .gobtn{background:var(--ok);color:#fff;border-color:var(--ok);font-size:20px}
+.pad button:disabled{opacity:.45}
+.keys{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(8,14,30,.72);display:grid;place-items:center;z-index:50;padding:16px}
+.count{font-family:"Graduate",Georgia,serif;color:var(--gold);font-size:clamp(60px,14vw,140px);text-shadow:0 6px 0 rgba(0,0,0,.35);text-align:center}
+.res{max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.res h2{font-family:"Graduate",Georgia,serif;font-weight:400;color:var(--brand);margin:0 0 6px;font-size:30px}
+.podium{list-style:none;padding:0;margin:10px 0}
+.podium li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-weight:700}
+.podium li:nth-child(odd){background:var(--bg)}
+.podium .medal{width:34px;text-align:center;font-size:22px}
+.podium .who{flex:1}
+.podium .me{color:var(--brand)}
+.podium .dist{color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stats div{background:var(--brand-soft);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:26px;font-family:"Graduate",Georgia,serif}
+.stats span{font-size:13px;font-weight:700;color:var(--muted)}
+.missed{font-size:16px}
+.missed li{margin:2px 0}
+.resbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.resbtns .go{margin-top:0;font-size:18px;padding:11px 24px}
+
+@media (max-width:720px){
+  .panels.two{grid-template-columns:1fr}
+  .lab{flex-basis:84px;font-size:12px;padding:0 5px}
+  .marks{left:88px}
+  .pl{display:none}
+  .lane{height:44px}
+  .fig{font-size:28px}
+  .pad{grid-template-columns:repeat(3,64px)}
+  .pad button{height:50px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../index.html">Back to Math</a>
+  <div class="top">
+    <h1>Math Dash</h1>
+    <button class="small" id="soundBtn" aria-pressed="true">Sound: on</button>
+  </div>
+  <p class="sub">Every right answer makes your runner faster. A wrong answer stops you in your tracks! Go the farthest before the clock runs out.</p>
+
+  <!-- SETUP -->
+  <section class="card setup" id="setup">
+    <h2>Set up your race</h2>
+    <div class="grid">
+      <fieldset>
+        <legend>Racers</legend>
+        <div class="chips" data-name="players">
+          <label><input type="radio" name="players" value="1" checked><span>1 player + 5 computer</span></label>
+          <label><input type="radio" name="players" value="2"><span>2 players + 4 computer</span></label>
+        </div>
+        <div class="names" style="margin-top:10px">
+          <input id="name1" maxlength="12" placeholder="Player 1 name" aria-label="Player 1 name">
+          <input id="name2" maxlength="12" placeholder="Player 2 name" aria-label="Player 2 name" hidden>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Race time</legend>
+        <div class="chips">
+          <label><input type="radio" name="time" value="30"><span>30 sec</span></label>
+          <label><input type="radio" name="time" value="60" checked><span>1 min</span></label>
+          <label><input type="radio" name="time" value="120"><span>2 min</span></label>
+          <label><input type="radio" name="time" value="180"><span>3 min</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Math</legend>
+        <div class="chips">
+          <label><input type="radio" name="op" value="add" checked><span>Addition +</span></label>
+          <label><input type="radio" name="op" value="sub"><span>Subtraction −</span></label>
+          <label><input type="radio" name="op" value="mix"><span>Mixed ±</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Number of digits</legend>
+        <div class="chips">
+          <label><input type="radio" name="digits" value="1" checked><span>1 digit</span></label>
+          <label><input type="radio" name="digits" value="2"><span>2 digits</span></label>
+          <label><input type="radio" name="digits" value="3"><span>3 digits</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Carrying &amp; borrowing</legend>
+        <div class="chips">
+          <label><input type="radio" name="regroup" value="0" checked><span>Off (easier)</span></label>
+          <label><input type="radio" name="regroup" value="1"><span>On</span></label>
+        </div>
+        <p class="hint">Off keeps every column simple: no carrying the 1, no borrowing.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Problem style</legend>
+        <div class="chips">
+          <label><input type="radio" name="style" value="standard" checked><span>Standard</span></label>
+          <label><input type="radio" name="style" value="missing"><span>Missing number</span></label>
+          <label><input type="radio" name="style" value="three"><span>Three numbers</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Computer runners</legend>
+        <div class="chips">
+          <label><input type="radio" name="cpu" value="mixed" checked><span>Mixed</span></label>
+          <label><input type="radio" name="cpu" value="easy"><span>Easy</span></label>
+          <label><input type="radio" name="cpu" value="medium"><span>Medium</span></label>
+          <label><input type="radio" name="cpu" value="hard"><span>Hard</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="example" id="example"></div>
+    <button class="go" id="startBtn">Go to the starting line</button>
+  </section>
+
+  <!-- RACE -->
+  <section id="race" hidden>
+    <div class="board">
+      <div class="clock" id="clock">1:00</div>
+      <div class="info" id="raceInfo"></div>
+      <div class="btns">
+        <button class="small" id="pauseBtn">Pause</button>
+        <button class="small" id="quitBtn">Quit</button>
+      </div>
+    </div>
+    <div class="track" id="track"><div class="marks" id="marks"></div></div>
+    <div class="panels" id="panels"></div>
+  </section>
+</div>
+
+<div class="ov" id="countOv" hidden><div class="count" id="countTxt">3</div></div>
+<div class="ov" id="pauseOv" hidden>
+  <div class="card" style="text-align:center;max-width:360px">
+    <h2 style="font-family:Graduate,Georgia,serif;font-weight:400;color:var(--brand);margin:0 0 10px">Paused</h2>
+    <p style="margin:0 0 14px;color:var(--muted)">The clock is stopped. Ready to run?</p>
+    <button class="go" id="resumeBtn" style="margin-top:0">Resume</button>
+  </div>
+</div>
+<div class="ov" id="resOv" hidden><div class="card res" id="resCard"></div></div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const MAX_LEVEL = 8, STUN = 1.3;
+const LANE_COLORS = ["#C8202F","#2453A3","#2F8A4A","#7A3FB0","#E06A1B","#0F8A8A"];
+const CPU_NAMES = ["Zippy","Rocket","Blaze","Turbo","Comet","Jet","Nova","Breezy","Sprocket","Pixel","Dash","Ziggy"];
+const CPU_FIGS = ["🏃🏽","🏃🏻‍♀️","🏃🏿","🏃🏼‍♀️","🏃🏾","🏃🏻","🏃🏽‍♀️"];
+const CPU_PROFILES = { easy:{t:5.6,acc:.80}, medium:{t:3.9,acc:.88}, hard:{t:2.8,acc:.94} };
+
+/* ---------- sound ---------- */
+let soundOn = true, actx = null;
+function ac(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function tone(freq, dur, type="sine", vol=.15, when=0){
+  if(!soundOn) return; const a = ac(); if(!a) return;
+  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+const sfx = {
+  beep(){ tone(660,.18,"square",.08); },
+  gun(){ if(!soundOn) return; const a=ac(); if(!a) return; const n=a.sampleRate*.25, b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s=a.createBufferSource(), g=a.createGain(); g.gain.value=.35; s.buffer=b; s.connect(g).connect(a.destination); s.start(); },
+  ok(){ tone(660,.09,"triangle",.14); tone(990,.12,"triangle",.12,.07); },
+  bad(){ tone(160,.28,"sawtooth",.09); },
+  finish(){ [523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",.13,i*.11)); }
+};
+$("#soundBtn").addEventListener("click", e => {
+  soundOn = !soundOn; e.currentTarget.setAttribute("aria-pressed", soundOn);
+  e.currentTarget.textContent = "Sound: " + (soundOn ? "on" : "off");
+});
+
+/* ---------- settings ---------- */
+function val(name){ return document.querySelector(`input[name="${name}"]:checked`).value; }
+function readSettings(){
+  return {
+    players:+val("players"), time:+val("time"), op:val("op"), digits:+val("digits"),
+    regroup:val("regroup")==="1", style:val("style"), cpu:val("cpu"),
+    names:[$("#name1").value.trim()||"Player 1", $("#name2").value.trim()||"Player 2"]
+  };
+}
+function updateSetupUI(){
+  const s = readSettings();
+  $("#name2").hidden = s.players !== 2;
+  const p = genProblem(s);
+  $("#example").innerHTML = "Sample problem: <b>" + problemText(p) + "</b>";
+}
+document.querySelectorAll("#setup input").forEach(i => i.addEventListener("change", updateSetupUI));
+
+/* ---------- problems ---------- */
+const ri = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+function genNum(d){ return d===1 ? ri(0,9) : ri(10**(d-1), 10**d - 1); }
+function digits(n){ const r=[]; do{ r.push(n%10); n=Math.floor(n/10); }while(n>0); return r; }
+function noCarry(a,b){ const A=digits(a),B=digits(b); for(let i=0;i<Math.max(A.length,B.length);i++){ if((A[i]||0)+(B[i]||0)>9) return false; } return true; }
+function noBorrow(a,b){ const A=digits(a),B=digits(b); for(let i=0;i<B.length;i++){ if((A[i]||0)<B[i]) return false; } return true; }
+
+function genProblem(s){
+  const d = s.digits;
+  for(let tries=0; tries<4000; tries++){
+    const strict = !s.regroup && tries < 3500;
+    let terms, ops;
+    if(s.style === "three"){
+      if(s.op==="add") ops=["+","+"]; else if(s.op==="sub") ops=["−","−"]; else ops = Math.random()<.5 ? ["+","−"] : ["−","+"];
+      terms=[genNum(d),genNum(d),genNum(d)];
+      if(ops[0]==="−" && ops[1]==="−" && d===1){ terms[0]=ri(2,9); terms[1]=ri(0,terms[0]); terms[2]=ri(0,terms[0]-terms[1]); }
+    } else {
+      ops = [s.op==="add" ? "+" : s.op==="sub" ? "−" : (Math.random()<.5?"+":"−")];
+      terms=[genNum(d),genNum(d)];
+      if(ops[0]==="−" && terms[0]<terms[1]) terms.reverse();
+    }
+    let cur = terms[0], okp = true;
+    for(let i=0;i<ops.length;i++){
+      const x = terms[i+1];
+      if(ops[i]==="+"){ if(strict && !noCarry(cur,x)) { okp=false; break; } cur += x; }
+      else { if(cur < x || (strict && !noBorrow(cur,x))) { okp=false; break; } cur -= x; }
+    }
+    if(!okp) continue;
+    // keep 1-digit problems from being mostly zeros
+    if(d===1 && terms.filter(t=>t===0).length > 0 && Math.random()<.7) continue;
+    const p = { terms, ops, result:cur, hide:-1, answer:cur };
+    if(s.style === "missing"){ p.hide = ri(0,1); p.answer = terms[p.hide]; }
+    return p;
+  }
+  return { terms:[1,1], ops:["+"], result:2, hide:-1, answer:2 };
+}
+function problemText(p){
+  if(p.hide >= 0){
+    const t = p.terms.map((n,i)=> i===p.hide ? "?" : n);
+    return `${t[0]} ${p.ops[0]} ${t[1]} = ${p.result}`;
+  }
+  let s = String(p.terms[0]);
+  p.ops.forEach((o,i)=> s += ` ${o} ${p.terms[i+1]}`);
+  return s + " = ?";
+}
+function problemHTML(p, d){
+  if(p.hide >= 0){
+    const t = p.terms.map((n,i)=> i===p.hide ? '<span class="blank">?</span>' : n);
+    return `<span>${t[0]} ${p.ops[0]} ${t[1]} = ${p.result}</span>`;
+  }
+  if(d === 1) return `<span>${problemText(p).replace("?", '<span class="blank">?</span>')}</span>`;
+  let h = `<div class="stack"><div class="row"><span></span><span>${p.terms[0]}</span></div>`;
+  p.ops.forEach((o,i)=> h += `<div class="row"><span class="op">${o}</span><span>${p.terms[i+1]}</span></div>`);
+  return h + `<div class="bar"></div></div>`;
+}
+function complexity(s){
+  let cf = {1:1, 2:1.8, 3:2.6}[s.digits];
+  if(s.style === "three") cf *= 1.5;
+  if(s.style === "missing") cf *= 1.25;
+  if(s.regroup) cf *= 1.15;
+  return cf;
+}
+
+/* ---------- race state ---------- */
+let S, runners, humans, elapsed, running=false, paused=false, last=0, raf=0, trackW=0, v0=0, cf=1;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function buildRace(){
+  S = readSettings();
+  cf = complexity(S);
+  v0 = 100 / (4.2 * S.time) * Math.sqrt(cf);
+  const nCpu = 6 - S.players;
+  let diffs = S.cpu === "mixed" ? shuffle(["easy","easy","medium","medium","hard"].slice(5-nCpu)) : Array(nCpu).fill(S.cpu);
+  if(S.cpu === "mixed" && nCpu === 4) diffs = shuffle(["easy","medium","medium","hard"]);
+  const names = shuffle(CPU_NAMES.slice()), figs = shuffle(CPU_FIGS.slice());
+  const humanLanes = S.players === 1 ? [2] : [2,3];
+  runners = []; humans = [];
+  let ci = 0;
+  for(let lane=0; lane<6; lane++){
+    const r = { lane, color:LANE_COLORS[lane], dist:0, level:0, stun:0, finished:false, finishT:0, correct:0, wrong:0, streak:0, best:0 };
+    const hi = humanLanes.indexOf(lane);
+    if(hi >= 0){
+      Object.assign(r, { human:true, idx:hi, name:S.names[hi], fig: hi===0 ? "🏃" : "🏃‍♀️", input:"", missed:[], lastAns:0, prob:null });
+      humans.push(r);
+    } else {
+      const prof = CPU_PROFILES[diffs[ci]];
+      Object.assign(r, { human:false, name:names[ci], fig:figs[ci], prof:{ t:prof.t*(.92+Math.random()*.16), acc:prof.acc }, next:0 });
+      r.next = cpuDelay(r) + .4;
+      ci++;
+    }
+    runners.push(r);
+  }
+  // track
+  const track = $("#track");
+  track.querySelectorAll(".lane").forEach(n=>n.remove());
+  runners.forEach(r => {
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    lane.innerHTML = `<div class="lab"><span class="ln" style="background:${r.color}">${r.lane+1}</span><span class="nm">${esc(r.name)}</span><span class="pl"></span></div>
+      <div class="lt"><div class="finish"></div><div class="runner${r.human?" me":""}" style="--ring:${r.color}"><span class="fig">${r.fig}</span><span class="bub">STOP</span></div></div>`;
+    track.appendChild(lane);
+    r.el = lane.querySelector(".runner"); r.plEl = lane.querySelector(".pl");
+  });
+  $("#marks").innerHTML = [25,50,75].map(m=>`<i style="left:${m}%"></i><b style="left:${m}%">${m} m</b>`).join("");
+  // panels
+  const panels = $("#panels");
+  panels.className = "panels" + (S.players === 2 ? " two" : "");
+  panels.innerHTML = "";
+  humans.forEach(h => {
+    const el = document.createElement("section");
+    el.className = "pp"; el.style.borderColor = h.color;
+    const keyHint = S.players === 1 ? "Keyboard: type the answer, press Enter." :
+      h.idx === 0 ? "Keyboard: number row + Enter, Backspace to erase." : "Keyboard: number pad + Enter, . or − to erase.";
+    el.innerHTML = `<div class="pphead"><span class="bib" style="background:${h.color}">Lane ${h.lane+1}</span><span>${esc(h.name)}</span><span class="stat"></span></div>
+      <div class="prob"></div>
+      <div class="ansbox empty" aria-live="polite"></div>
+      <div class="fb" aria-live="polite"></div>
+      <div class="speed">Speed <div class="bars">${Array.from({length:MAX_LEVEL},(_,i)=>`<i style="height:${8+i*2.5}px"></i>`).join("")}</div></div>
+      <div class="pad">${[7,8,9,4,5,6,1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join("")}<button data-k="del" aria-label="Erase">⌫</button><button data-k="0">0</button><button data-k="go" class="gobtn">Go</button></div>
+      <div class="keys">${keyHint}</div>`;
+    panels.appendChild(el);
+    h.panel = el; h.probEl = el.querySelector(".prob"); h.ansEl = el.querySelector(".ansbox");
+    h.fbEl = el.querySelector(".fb"); h.statEl = el.querySelector(".stat"); h.bars = [...el.querySelectorAll(".bars i")];
+    el.querySelectorAll(".pad button").forEach(b => b.addEventListener("click", () => press(h, b.dataset.k)));
+  });
+  $("#raceInfo").textContent = `${{add:"Addition",sub:"Subtraction",mix:"Mixed"}[S.op]} · ${S.digits} digit${S.digits>1?"s":""} · ${{standard:"Standard",missing:"Missing number",three:"Three numbers"}[S.style]}`;
+  elapsed = 0;
+  humans.forEach(h => { newProblem(h); setPadEnabled(h,false); });
+  measure(); render();
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function cpuDelay(r){ return r.prof.t * cf * (.6 + Math.random()*.8); }
+
+function newProblem(h){
+  h.prob = genProblem(S); h.input = "";
+  h.probEl.innerHTML = problemHTML(h.prob, S.digits);
+  drawInput(h);
+}
+function drawInput(h){
+  h.ansEl.textContent = h.input; h.ansEl.classList.toggle("empty", !h.input);
+}
+function setPadEnabled(h,on){ h.panel.querySelectorAll(".pad button").forEach(b=>b.disabled=!on); }
+
+function press(h, k){
+  if(!running || paused || h.finished || h.stun > 0) return;
+  if(k === "del"){ h.input = h.input.slice(0,-1); drawInput(h); return; }
+  if(k === "go"){ submit(h); return; }
+  if(h.input.length < 5){ h.input += k; drawInput(h); }
+}
+function flash(h, cls){
+  h.panel.classList.remove("flash-ok","flash-bad"); void h.panel.offsetWidth;
+  h.panel.classList.add(cls); clearTimeout(h.ft); h.ft = setTimeout(()=>h.panel.classList.remove(cls), cls==="flash-ok"?250:STUN*1000);
+}
+function submit(h){
+  if(!h.input) return;
+  const given = parseInt(h.input,10);
+  h.lastAns = elapsed;
+  if(given === h.prob.answer){
+    h.correct++; h.streak++; h.best = Math.max(h.best,h.streak);
+    h.level = Math.min(MAX_LEVEL, h.level+1);
+    h.fbEl.className = "fb ok";
+    h.fbEl.textContent = h.level === MAX_LEVEL ? "Top speed! 🔥" : ["Nice!","Yes!","Faster!","Great!","Zoom!"][h.correct%5];
+    sfx.ok(); flash(h,"flash-ok");
+    newProblem(h);
+  } else {
+    h.wrong++; h.streak = 0; h.level = 0; h.stun = STUN;
+    const full = h.prob.hide>=0 ? problemText(h.prob).replace("?", h.prob.answer) : problemText(h.prob).replace("?", h.prob.result);
+    h.missed.push({ text: full, given });
+    h.fbEl.className = "fb bad"; h.fbEl.textContent = `Stop! ${full}`;
+    sfx.bad(); flash(h,"flash-bad"); setPadEnabled(h,false);
+    setTimeout(()=>{ if(running && !h.finished){ setPadEnabled(h,true); newProblem(h); } }, STUN*1000);
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if(!running || paused) return;
+  if(e.target.tagName === "INPUT") return;
+  const c = e.code, k = e.key;
+  let who = 0, key = null;
+  if(S.players === 1){
+    if(/^[0-9]$/.test(k)) key = k;
+    else if(k === "Backspace" || k === "Delete") key = "del";
+    else if(k === "Enter") key = "go";
+  } else {
+    if(/^Digit[0-9]$/.test(c)){ key = c.slice(5); who = 0; }
+    else if(/^Numpad[0-9]$/.test(c)){ key = c.slice(6); who = 1; }
+    else if(c === "Enter"){ key = "go"; who = 0; }
+    else if(c === "NumpadEnter"){ key = "go"; who = 1; }
+    else if(c === "Backspace"){ key = "del"; who = 0; }
+    else if(c === "NumpadDecimal" || c === "NumpadSubtract"){ key = "del"; who = 1; }
+  }
+  if(key === null) return;
+  e.preventDefault();
+  press(humans[who], key);
+});
+
+/* ---------- loop ---------- */
+function measure(){
+  const lt = document.querySelector(".lt");
+  if(lt) trackW = lt.clientWidth - 44;
+}
+window.addEventListener("resize", () => { if(!runners) return; measure(); render(); });
+
+function step(dt){
+  elapsed += dt;
+  for(const r of runners){
+    if(r.finished) continue;
+    if(r.stun > 0){ r.stun -= dt; if(r.stun < 0) r.stun = 0; }
+    if(!r.human){
+      if(elapsed >= r.next){
+        if(Math.random() < r.prof.acc){ r.level = Math.min(MAX_LEVEL, r.level+1); r.correct++; }
+        else { r.level = 0; r.stun = STUN; r.wrong++; }
+        r.next = elapsed + (r.stun ? STUN : 0) + cpuDelay(r);
+      }
+    } else if(r.level > 0 && elapsed - r.lastAns > 5 + 3*cf){
+      r.level--; r.lastAns = elapsed; // slow down if idle too long
+    }
+    if(r.stun <= 0) r.dist += r.level * v0 * dt;
+    if(r.dist >= 100){
+      r.dist = 100; r.finished = true; r.finishT = elapsed; r.level = 0;
+      if(r.human){ setPadEnabled(r,false); r.fbEl.className="fb ok"; r.fbEl.textContent = `Finished in ${elapsed.toFixed(1)} s! 🏁`; r.probEl.innerHTML = "🏁"; sfx.finish(); }
+    }
+  }
+  if(elapsed >= S.time || runners.every(r=>r.finished)) { elapsed = Math.min(elapsed, S.time); endRace(); return; }
+  if(humans.every(h=>h.finished)) { endRace(); return; }
+}
+function standings(){
+  return runners.slice().sort((a,b)=>{
+    if(a.finished && b.finished) return a.finishT - b.finishT;
+    if(a.finished) return -1; if(b.finished) return 1;
+    return b.dist - a.dist;
+  });
+}
+const ord = n => n + (["th","st","nd","rd"][(n%100-20)%10] || ["th","st","nd","rd"][n%100] || "th");
+function render(){
+  const order = standings();
+  order.forEach((r,i) => { r.place = i+1; const t = ord(i+1); if(r.plEl.textContent !== t) r.plEl.textContent = t; });
+  for(const r of runners){
+    r.el.style.transform = `translateX(${(r.dist/100)*trackW}px)`;
+    const moving = running && !paused && r.level > 0 && r.stun <= 0 && !r.finished;
+    r.el.classList.toggle("run", moving);
+    r.el.classList.toggle("stop", r.stun > 0);
+    if(moving) r.el.style.setProperty("--dur", (0.55 - r.level*0.045).toFixed(2)+"s");
+  }
+  for(const h of humans){
+    h.bars.forEach((b,i)=>b.classList.toggle("on", i < h.level));
+    h.statEl.textContent = `${ord(h.place)} place · ${Math.floor(h.dist)} m`;
+  }
+  const rem = Math.max(0, S.time - elapsed);
+  const clock = $("#clock");
+  if(rem > 0){ const c = Math.ceil(rem); clock.textContent = `${Math.floor(c/60)}:${String(c%60).padStart(2,"0")}`; }
+  else clock.textContent = "0:00";
+  clock.classList.toggle("low", rem <= 10 && running);
+}
+function frame(t){
+  if(!running) return;
+  const dt = Math.min(.1, (t - last)/1000); last = t;
+  if(!paused) step(dt);
+  if(running) { render(); raf = requestAnimationFrame(frame); }
+}
+
+/* ---------- flow ---------- */
+function show(id){ ["#setup","#race"].forEach(s=>$(s).hidden = s !== id); }
+function startRace(){
+  ac();
+  buildRace(); show("#race"); measure(); render();
+  window.scrollTo({top:$("#race").offsetTop-10, behavior:"smooth"});
+  const ov = $("#countOv"), tx = $("#countTxt");
+  const seq = ["On your marks…","Get set…","GO!"];
+  ov.hidden = false; let i = 0;
+  const tick = () => {
+    tx.textContent = seq[i];
+    if(i < 2) sfx.beep(); else sfx.gun();
+    i++;
+    if(i < seq.length) setTimeout(tick, 900);
+    else setTimeout(() => {
+      ov.hidden = true; running = true; paused = false;
+      humans.forEach(h => { setPadEnabled(h,true); h.lastAns = 0; });
+      last = performance.now(); raf = requestAnimationFrame(frame);
+    }, 600);
+  };
+  tick();
+}
+function setPaused(p){
+  if(!running) return;
+  paused = p; $("#pauseOv").hidden = !p;
+  humans.forEach(h => h.probEl.style.visibility = p ? "hidden" : "visible");
+  if(!p) last = performance.now();
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden && running) setPaused(true); });
+$("#pauseBtn").addEventListener("click", () => setPaused(true));
+$("#resumeBtn").addEventListener("click", () => setPaused(false));
+$("#quitBtn").addEventListener("click", () => { running = false; cancelAnimationFrame(raf); show("#setup"); });
+$("#startBtn").addEventListener("click", startRace);
+
+function endRace(){
+  running = false; cancelAnimationFrame(raf); render();
+  humans.forEach(h => setPadEnabled(h,false));
+  const order = standings();
+  const medals = ["🥇","🥈","🥉"];
+  const top = order[0];
+  const humanWin = top.human;
+  let h = `<h2>${humanWin ? `${esc(top.name)} wins! 🏆` : "Race over!"}</h2>`;
+  h += `<p style="margin:0;color:var(--muted)">${humanWin ? "What a sprint!" : `${esc(top.name)} took the gold. Run it back!`}</p>`;
+  h += `<ol class="podium">` + order.map((r,i)=>`<li><span class="medal">${medals[i]||ord(i+1)}</span><span class="who${r.human?" me":""}">${r.fig} ${esc(r.name)}${r.human?" (you)":""}</span><span class="dist">${r.finished ? `finished · ${r.finishT.toFixed(1)} s` : `${Math.floor(r.dist)} m`}</span></li>`).join("") + `</ol>`;
+  humans.forEach(p => {
+    const tot = p.correct + p.wrong, acc = tot ? Math.round(p.correct/tot*100) : 0;
+    h += `<h3 style="margin:14px 0 4px">${esc(p.name)}: ${ord(p.place)} place</h3>
+      <div class="stats"><div><b>${p.correct}</b><span>right</span></div><div><b>${p.wrong}</b><span>missed</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${p.best}</b><span>best streak</span></div></div>`;
+    if(p.missed.length) h += `<details class="missed"><summary>Problems to practice (${p.missed.length})</summary><ul>${p.missed.map(m=>`<li>${m.text} <span style="color:var(--muted)">(you said ${m.given})</span></li>`).join("")}</ul></details>`;
+  });
+  h += `<div class="resbtns"><button class="go" id="againBtn">Race again</button><button class="small" id="setBtn">Change settings</button></div>`;
+  $("#resCard").innerHTML = h;
+  setTimeout(() => { $("#resOv").hidden = false; if(humanWin) sfx.finish(); }, 500);
+  $("#againBtn").onclick = () => { $("#resOv").hidden = true; startRace(); };
+  $("#setBtn").onclick = () => { $("#resOv").hidden = true; show("#setup"); window.scrollTo({top:0,behavior:"smooth"}); };
+}
+
+updateSetupUI();
+})();
+</script>
+</body>
+</html>
